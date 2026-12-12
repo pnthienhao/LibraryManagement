@@ -248,6 +248,3 @@ Ideas for next steps: user registration and profile page, password change, book 
 
 Add a license of your choice (for example MIT) before publishing.
 
-## Author
-
-`<your name>` — built as a PRJ301 portfolio project.
