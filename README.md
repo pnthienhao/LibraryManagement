@@ -1,9 +1,16 @@
 # FPT University Library — Library & Bookstore
 
-A Java web application where students **borrow** and **buy** books, and librarians manage the catalog. It is built with plain Servlet/JSP, JDBC and SQL Server, following a strict MVC structure (front controller, DAO/DTO, filter) with no framework.
+A website for a school library. Students can search for books, **borrow** them, or **buy** their own copy. Librarians can add, edit and remove books and see all loans and orders.
 
-> Student portfolio project built after the PRJ301 course. It is **not** affiliated with or endorsed by FPT University; the name and colors are used only as a design theme.
+It is written in Java (Servlet/JSP) with a SQL Server database and no framework.
 
+> This project is not affiliated with FPT University. The name and colors are only used as a theme.
+
+<!-- Add screenshots to docs/screenshots/ and uncomment:
+![Login](docs/screenshots/login.png)
+![Catalog](docs/screenshots/catalog.png)
+![Cart](docs/screenshots/cart.png)
+-->
 
 ## Table of contents
 
@@ -18,6 +25,7 @@ A Java web application where students **borrow** and **buy** books, and libraria
 9. [Project structure](#project-structure)
 10. [Troubleshooting](#troubleshooting)
 11. [Known limitations and roadmap](#known-limitations-and-roadmap)
+12. [Author](#author)
 
 ## Features
 
@@ -33,11 +41,11 @@ A Java web application where students **borrow** and **buy** books, and libraria
 - Add, edit and remove books (soft delete). Each book has separate counts for copies to **lend** and copies to **sell**, plus a price.
 - See every loan and every order across all members.
 
-**Quality details**
+**Other details**
 
-- Server-side validation with error objects (`UserError`, `BookError`) sent to the JSP as request attributes — no error messages are stored in the session.
-- Transactions for borrow, return and checkout, with atomic stock updates (no overselling).
-- Role checks on the server, not just hidden buttons. Controllers cannot be opened directly from the address bar.
+- Forms are checked on the server, and error messages are shown next to the field that has the problem.
+- Borrowing, returning and checkout are saved as a single step, so stock never goes wrong (no selling the same last copy twice).
+- Permissions are checked on the server. A member cannot use librarian pages even by typing the address directly.
 
 ## Tech stack
 
@@ -135,7 +143,7 @@ Important constraints:
 
 1. **Clone** the repository.
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/pnthienhao/LibraryManagement.git
    ```
 2. **Create the database.** Open `sql/LibraryManagement.sql` in SQL Server Management Studio and run the whole script.
    > The script **drops and recreates** the `LibraryManagement` database. Do not run it again if you want to keep your data.
@@ -244,7 +252,6 @@ LibraryManagement/
 
 Ideas for next steps: user registration and profile page, password change, book cover upload, loan renewal and fines, admin dashboard with statistics, unit tests for the DAO layer, and a Maven or Docker setup.
 
-## License
+## Author
 
-Add a license of your choice (for example MIT) before publishing.
-
+Hao Pham Nguyen Thien
