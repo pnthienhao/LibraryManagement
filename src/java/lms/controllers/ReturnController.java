@@ -1,5 +1,6 @@
 package lms.controllers;
 
+import java.util.Locale;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -13,10 +14,13 @@ public class ReturnController extends BaseController {
     protected String handle(HttpServletRequest request, HttpServletResponse response) throws Exception {
         UserDto user = currentUser(request);
         String owner = user.isAdmin() ? null : user.getUserID();
-        if (new LoanDao().returnBook(toInt(param(request, "id"), 0), owner)) {
-            request.setAttribute("MSG", "Book returned. Thank you!");
-        } else {
+        int fine = new LoanDao().returnBook(toInt(param(request, "id"), 0), owner);
+        if (fine < 0) {
             fail(request, "This loan was already returned or is not yours.");
+        } else if (fine > 0) {
+            request.setAttribute("MSG", "Book returned. Late fee: " + String.format(Locale.US, "%,d", fine) + " ₫.");
+        } else {
+            request.setAttribute("MSG", "Book returned. Thank you!");
         }
         return "LoanListController";
     }

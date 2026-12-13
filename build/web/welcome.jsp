@@ -4,13 +4,18 @@
 <header class="topbar">
     <div class="container topbar-in">
         <a class="wordmark" href="MainController?action=Search">
-            <span class="fpt"><span class="f">F</span><span class="p">P</span><span class="t">T</span></span>
-            <span class="name">University Library<small>Books to borrow and to keep</small></span>
+            <img class="brand-logo" src="images/Logo_FPT_Education.png" alt="Trường Đại học FPT">
         </a>
         <nav class="menu">
             <a href="MainController?action=Search">Catalog</a>
             <a href="MainController?action=Loans">${sessionScope.USER.admin ? 'All loans' : 'My loans'}</a>
             <a href="MainController?action=Orders">${sessionScope.USER.admin ? 'All orders' : 'My orders'}</a>
+            <c:if test="${sessionScope.USER.admin}">
+                <a href="MainController?action=Dashboard">Dashboard</a>
+                <a href="MainController?action=Users">Users</a>
+                <a href="MainController?action=Lookup&type=category">Categories</a>
+                <a href="MainController?action=Lookup&type=author">Authors</a>
+            </c:if>
         </nav>
         <div class="tools">
             <c:if test="${not sessionScope.USER.admin}">
@@ -19,7 +24,8 @@
                     <span class="badge">${empty sessionScope.CART ? 0 : sessionScope.CART.count}</span>
                 </a>
             </c:if>
-            <span class="who"><c:out value="${sessionScope.USER.fullName}"/></span>
+            <a class="who" href="MainController?action=Profile" title="My profile">
+                <span class="glyphicon glyphicon-user"></span> <c:out value="${sessionScope.USER.fullName}"/></a>
             <a class="btn btn-line btn-sm" href="MainController?action=Logout">Log out</a>
         </div>
     </div>

@@ -3,6 +3,7 @@ package lms.controllers;
 import java.io.IOException;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -14,12 +15,15 @@ import javax.servlet.http.HttpSession;
 /**
  * Only runs for DIRECT requests (a forward from MainController skips it). So:
  *  - typing /SaveBookController in the address bar is refused, every action has to pass MainController;
- *  - opening a JSP without being logged in redirects to login.jsp.
+ *  - opening a JSP without being logged in redirects to login.jsp (login and register pages stay public).
  */
-@WebFilter(filterName = "AccessFilter", urlPatterns = {"*.jsp", "/LoginController", "/LogoutController",
+@WebFilter(filterName = "AccessFilter", urlPatterns = {"*.jsp",
+    "/LoginController", "/LogoutController", "/RegisterController", "/ProfileController",
     "/SearchBookController", "/EditBookController", "/SaveBookController", "/DeleteBookController",
-    "/BorrowController", "/ReturnController", "/LoanListController", "/AddToCartController",
-    "/UpdateCartController", "/ViewCartController", "/CheckoutController", "/PayController", "/OrderListController"})
+    "/BorrowController", "/RenewController", "/ReturnController", "/LoanListController",
+    "/AddToCartController", "/UpdateCartController", "/ViewCartController", "/CheckoutController", "/PayController",
+    "/OrderListController", "/OrderStatusController",
+    "/UserListController", "/LookupController", "/DashboardController"})
 public class AccessFilter implements Filter {
 
     @Override
@@ -34,7 +38,8 @@ public class AccessFilter implements Filter {
         }
         HttpSession session = req.getSession(false);
         boolean logged = session != null && session.getAttribute("USER") != null;
-        if (path.equals("/login.jsp") || logged) {
+        boolean publicPage = path.equals("/login.jsp") || path.equals("/register.jsp");
+        if (publicPage || logged) {
             chain.doFilter(request, response);
         } else {
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
@@ -42,7 +47,7 @@ public class AccessFilter implements Filter {
     }
 
     @Override
-    public void init(javax.servlet.FilterConfig filterConfig) {
+    public void init(FilterConfig filterConfig) {
     }
 
     @Override

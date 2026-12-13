@@ -12,11 +12,14 @@ public class LoanDao {
 
     public static final int MAX_LOANS = 3;
     public static final int LOAN_DAYS = 14;
+    public static final int RENEW_DAYS = 7;
+    public static final int MAX_RENEWALS = 1;
+    public static final int FINE_PER_DAY = 2000; // VND
 
-    /** userID == null -> every loan (librarian view). Active loans first, then by due date. */
+    /** userID == null -> every loan (librarian view). Open loans first, then by due date. */
     public List<LoanDto> list(String userID) throws Exception {
         List<LoanDto> result = new ArrayList<>();
-        String sql = "SELECT l.id, l.userID, b.title, l.borrowDate, l.dueDate, l.returnDate "
+        String sql = "SELECT l.id, l.userID, b.title, l.borrowDate, l.dueDate, l.returnDate, l.renewCount, l.fine "
                 + "FROM tblLoans l JOIN tblBooks b ON l.bookId = b.id "
                 + (userID == null ? "" : "WHERE l.userID = ? ")
                 + "ORDER BY CASE WHEN l.returnDate IS NULL THEN 0 ELSE 1 END, l.dueDate";
@@ -26,8 +29,8 @@ public class LoanDao {
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    result.add(new LoanDto(rs.getInt(1), rs.getString(2), rs.getNString(3),
-                            rs.getDate(4), rs.getDate(5), rs.getDate(6)));
+                    result.add(new LoanDto(rs.getInt(1), rs.getString(2), rs.getNString(3), rs.getDate(4),
+                            rs.getDate(5), rs.getDate(6), rs.getInt(7), rs.getInt(8)));
                 }
             }
         }
@@ -90,21 +93,46 @@ public class LoanDao {
         }
     }
 
-    /** owner == null (librarian) may return any loan; a member only their own. */
-    public boolean returnBook(int loanId, String owner) throws Exception {
+    /** Extends the due date once, only for the owner, only while the loan is open and not overdue. */
+    public boolean renew(int loanId, String userID) throws Exception {
+        String sql = "UPDATE tblLoans SET dueDate = DATEADD(DAY, ?, dueDate), renewCount = renewCount + 1 "
+                + "WHERE id = ? AND userID = ? AND returnDate IS NULL AND renewCount < ? "
+                + "AND dueDate >= CAST(GETDATE() AS DATE)";
+        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, RENEW_DAYS);
+            ps.setInt(2, loanId);
+            ps.setString(3, userID);
+            ps.setInt(4, MAX_RENEWALS);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    /**
+     * owner == null (librarian) may return any loan; a member only their own.
+     *
+     * @return the late fee in VND (0 if on time), or -1 when the loan was not found or already returned
+     */
+    public int returnBook(int loanId, String owner) throws Exception {
         try (Connection con = DbUtils.getConnection()) {
             con.setAutoCommit(false);
             try {
-                String sql = "UPDATE tblLoans SET returnDate = CAST(GETDATE() AS DATE) WHERE id = ? AND returnDate IS NULL"
-                        + (owner == null ? "" : " AND userID = ?");
+                int fine;
+                String sql = "UPDATE tblLoans SET returnDate = CAST(GETDATE() AS DATE), "
+                        + "fine = CASE WHEN CAST(GETDATE() AS DATE) > dueDate "
+                        + "THEN DATEDIFF(DAY, dueDate, CAST(GETDATE() AS DATE)) * ? ELSE 0 END "
+                        + "OUTPUT inserted.fine WHERE id = ? AND returnDate IS NULL" + (owner == null ? "" : " AND userID = ?");
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
-                    ps.setInt(1, loanId);
+                    ps.setInt(1, FINE_PER_DAY);
+                    ps.setInt(2, loanId);
                     if (owner != null) {
-                        ps.setString(2, owner);
+                        ps.setString(3, owner);
                     }
-                    if (ps.executeUpdate() == 0) {
-                        con.rollback();
-                        return false;
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            con.rollback();
+                            return -1;
+                        }
+                        fine = rs.getInt(1);
                     }
                 }
                 try (PreparedStatement ps = con.prepareStatement(
@@ -113,7 +141,7 @@ public class LoanDao {
                     ps.executeUpdate();
                 }
                 con.commit();
-                return true;
+                return fine;
             } catch (Exception e) {
                 con.rollback();
                 throw e;

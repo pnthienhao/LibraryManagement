@@ -1,0 +1,9 @@
+# NetBeans / Ant
+/build/
+/dist/
+/nbproject/private/
+/nbproject/genfiles.properties
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log

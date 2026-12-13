@@ -6,7 +6,9 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lms.model.BookError;
+import lms.model.BookFilter;
 import lms.model.Cart;
+import lms.model.UserError;
 import lms.model.UserDto;
 
 /** Shared skeleton of every sub-controller: run handle(), log errors, always forward to the returned url. */
@@ -23,8 +25,16 @@ public abstract class BaseController extends HttpServlet {
             url = handle(request, response);
         } catch (Exception e) {
             log("error at " + getClass().getSimpleName() + ": " + e.toString());
-            request.setAttribute("ERROR", new BookError("Something went wrong. Please try again."));
-            url = "search.jsp";
+            if (request.getSession().getAttribute("USER") == null) {
+                UserError signedOut = new UserError(); // login.jsp and register.jsp read UserError fields
+                signedOut.setLoginError("Something went wrong. Please try again.");
+                signedOut.setMessage("Something went wrong. Please try again.");
+                request.setAttribute("ERROR", signedOut);
+                url = "login.jsp";
+            } else {
+                request.setAttribute("ERROR", new BookError("Something went wrong. Please try again."));
+                url = "search.jsp";
+            }
         } finally {
             request.getRequestDispatcher(url).forward(request, response);
         }
@@ -45,6 +55,22 @@ public abstract class BaseController extends HttpServlet {
 
     protected static UserDto currentUser(HttpServletRequest request) {
         return (UserDto) request.getSession().getAttribute("USER");
+    }
+
+    /** Reads search / filter / sort / page from the request and exposes it to the JSP as FILTER. */
+    protected static BookFilter filter(HttpServletRequest request) {
+        BookFilter f = new BookFilter();
+        f.setKw(param(request, "kw"));
+        f.setCat(Math.max(0, toInt(param(request, "cat"), 0)));
+        String sort = param(request, "sort");
+        f.setSort(BookFilter.SORTS.contains(sort) ? sort : "newest");
+        f.setMinPrice(Math.max(0, toInt(param(request, "minPrice"), 0)));
+        f.setMaxPrice(Math.max(0, toInt(param(request, "maxPrice"), 0)));
+        String avail = param(request, "avail");
+        f.setAvail("borrow".equals(avail) || "buy".equals(avail) ? avail : "");
+        f.setPage(Math.max(1, toInt(param(request, "page"), 1)));
+        request.setAttribute("FILTER", f);
+        return f;
     }
 
     /** The shopping cart of the current session (created on first use). */

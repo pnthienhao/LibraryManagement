@@ -7,49 +7,74 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>
-Catalog</title>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+        <title>Catalog · FPT University Library</title>
         <link rel="stylesheet" href="styles/bootstrap.min.css">
         <link rel="stylesheet" href="styles/library.css">
     </head>
     <body>
         <%@include file="welcome.jsp" %>
-        <section class="hero">
+        <%-- hour of the day (0-23, server time) for the greeting --%>
+        <jsp:useBean id="now" class="java.util.Date"/>
+        <fmt:formatDate var="hour" value="${now}" pattern="H"/>
+        <section class="home-top">
             <div class="container">
-                <div class="hero-copy">
-                    <h1>Borrow it for two weeks, or keep it for good.</h1>
-                    <p class="lead">Search the FPT University collection by title or author.</p>
-                    <form class="hero-search" action="MainController" method="get">
-                        <input type="hidden" name="action" value="Search">
-                        <input type="hidden" name="cat" value="${requestScope.CAT}">
-                        <input type="text" name="kw" class="form-control input-lg" placeholder="Search by title or author"
-                               value="<c:out value='${requestScope.KW}'/>">
-                        <button type="submit" class="btn btn-spruce btn-lg">Search</button>
-                    </form>
-                    <div class="chips">
-                        <c:url var="allUrl" value="MainController">
-                            <c:param name="action" value="Search"/><c:param name="kw" value="${requestScope.KW}"/>
-                        </c:url>
-                        <a class="chip ${empty requestScope.CAT ? 'on' : ''}" href="${allUrl}">All</a>
-                        <c:forEach var="cat" items="${requestScope.CATEGORIES}">
-                            <c:url var="catUrl" value="MainController">
-                                <c:param name="action" value="Search"/><c:param name="kw" value="${requestScope.KW}"/>
-                                <c:param name="cat" value="${cat}"/>
-                            </c:url>
-                            <a class="chip ${cat == requestScope.CAT ? 'on' : ''}" href="${catUrl}">${cat}</a>
-                        </c:forEach>
-                    </div>
-                </div>
-                <div class="shelf" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i><i class="lean"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
+                <p class="hello">${hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening')}, <c:out value="${sessionScope.USER.fullName}"/></p>
+                <h1>What would you like to read today?</h1>
+                <form id="sf" class="search-pill" action="MainController" method="get">
+                    <input type="hidden" name="action" value="Search">
+                    <input type="hidden" name="cat" value="${requestScope.FILTER.cat}">
+                    <span class="glyphicon glyphicon-search" style="color:var(--mute)"></span>
+                    <input type="text" name="kw" placeholder="Search by title or author" aria-label="Search by title or author"
+                           value="<c:out value='${requestScope.FILTER.kw}'/>">
+                    <button type="submit" class="btn btn-brass btn-lg">Search</button>
+                </form>
             </div>
         </section>
 
         <div class="container">
+            <div class="tiles">
+                <a class="tile all ${requestScope.FILTER.cat == 0 ? 'on' : ''}"
+                   href="MainController?action=Search&${requestScope.FILTER.queryForCat(0)}"><b>All books</b><span>Browse everything</span></a>
+                <c:forEach var="cat" items="${requestScope.CATEGORIES}" varStatus="st">
+                    <a class="tile c${(st.index + 2) % 5} ${cat.id == requestScope.FILTER.cat ? 'on' : ''}"
+                       href="MainController?action=Search&${requestScope.FILTER.queryForCat(cat.id)}"><b><c:out value="${cat.name}"/></b><span>${cat.used} books</span></a>
+                </c:forEach>
+            </div>
+            <div class="filterbar">
+                <div>
+                    <label for="sort">Sort by</label>
+                    <select id="sort" name="sort" form="sf" class="form-control">
+                        <option value="newest" ${requestScope.FILTER.sort == 'newest' ? 'selected' : ''}>Newest</option>
+                        <option value="priceAsc" ${requestScope.FILTER.sort == 'priceAsc' ? 'selected' : ''}>Price: low to high</option>
+                        <option value="priceDesc" ${requestScope.FILTER.sort == 'priceDesc' ? 'selected' : ''}>Price: high to low</option>
+                        <option value="titleAsc" ${requestScope.FILTER.sort == 'titleAsc' ? 'selected' : ''}>Title: A to Z</option>
+                        <option value="titleDesc" ${requestScope.FILTER.sort == 'titleDesc' ? 'selected' : ''}>Title: Z to A</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="minPrice">Price from (₫)</label>
+                    <input id="minPrice" type="number" name="minPrice" form="sf" min="0" step="1000" class="form-control price-in"
+                           value="${requestScope.FILTER.minPrice == 0 ? '' : requestScope.FILTER.minPrice}">
+                </div>
+                <div>
+                    <label for="maxPrice">to (₫)</label>
+                    <input id="maxPrice" type="number" name="maxPrice" form="sf" min="0" step="1000" class="form-control price-in"
+                           value="${requestScope.FILTER.maxPrice == 0 ? '' : requestScope.FILTER.maxPrice}">
+                </div>
+                <div>
+                    <label for="avail">Availability</label>
+                    <select id="avail" name="avail" form="sf" class="form-control">
+                        <option value="" ${empty requestScope.FILTER.avail ? 'selected' : ''}>Any</option>
+                        <option value="borrow" ${requestScope.FILTER.avail == 'borrow' ? 'selected' : ''}>Can borrow now</option>
+                        <option value="buy" ${requestScope.FILTER.avail == 'buy' ? 'selected' : ''}>In stock to buy</option>
+                    </select>
+                </div>
+                <button type="submit" form="sf" class="btn btn-brass">Apply</button>
+                <a class="btn btn-default" href="MainController?action=Search">Reset</a>
+            </div>
+
             <div class="page-head">
-                <h2>${empty requestScope.CAT ? 'All books' : requestScope.CAT} <small>${requestScope.TOTAL} found</small></h2>
+                <h2>Books <small>${requestScope.TOTAL} found</small></h2>
                 <c:if test="${sessionScope.USER.admin}">
                     <a class="btn btn-brass" href="MainController?action=NewBook">Add a book</a>
                 </c:if>
@@ -57,7 +82,7 @@ Catalog</title>
 
             <c:choose>
                 <c:when test="${empty requestScope.LIST}">
-                    <div class="empty">No books match your search. Try a shorter keyword or another category.</div>
+                    <div class="empty">No books match your search. Try a shorter keyword or clear some filters.</div>
                 </c:when>
                 <c:otherwise>
                     <div class="book-grid">
@@ -79,9 +104,7 @@ Catalog</title>
                                     <div class="avail ${b.stock == 0 ? 'out' : ''}"><c:choose><c:when test="${b.stock == 0}">Sold out</c:when><c:otherwise>${b.stock} in stock</c:otherwise></c:choose></div>
                                     <form class="book-actions" action="MainController" method="post">
                                         <input type="hidden" name="id" value="${b.id}">
-                                        <input type="hidden" name="kw" value="<c:out value='${requestScope.KW}'/>">
-                                        <input type="hidden" name="cat" value="${requestScope.CAT}">
-                                        <input type="hidden" name="page" value="${requestScope.PAGE}">
+                                        <%@include file="filterfields.jsp" %>
                                         <c:if test="${not sessionScope.USER.admin}">
                                             <c:if test="${b.stock > 0}">
                                                 <button type="submit" name="action" value="AddToCart" class="btn btn-brass btn-sm">Add to cart</button>
@@ -91,12 +114,8 @@ Catalog</title>
                                             </c:if>
                                         </c:if>
                                         <c:if test="${sessionScope.USER.admin}">
-                                            <c:url var="editUrl" value="MainController">
-                                                <c:param name="action" value="Edit"/><c:param name="id" value="${b.id}"/>
-                                                <c:param name="kw" value="${requestScope.KW}"/><c:param name="cat" value="${requestScope.CAT}"/>
-                                                <c:param name="page" value="${requestScope.PAGE}"/>
-                                            </c:url>
-                                            <a class="btn btn-line btn-sm" href="${editUrl}">Edit</a>
+                                            <a class="btn btn-line btn-sm"
+                                               href="MainController?action=Edit&id=${b.id}&${requestScope.FILTER.query}&page=${requestScope.FILTER.page}">Edit</a>
                                             <button type="submit" name="action" value="Delete" class="btn btn-danger btn-sm"
                                                     onclick="return confirm('Remove this book from the catalog?')">Remove</button>
                                         </c:if>
@@ -108,11 +127,9 @@ Catalog</title>
                     <c:if test="${requestScope.PAGES > 1}">
                         <ul class="pagination">
                             <c:forEach var="p" begin="1" end="${requestScope.PAGES}">
-                                <c:url var="pageUrl" value="MainController">
-                                    <c:param name="action" value="Search"/><c:param name="kw" value="${requestScope.KW}"/>
-                                    <c:param name="cat" value="${requestScope.CAT}"/><c:param name="page" value="${p}"/>
-                                </c:url>
-                                <li class="${p == requestScope.PAGE ? 'active' : ''}"><a href="${pageUrl}">${p}</a></li>
+                                <li class="${p == requestScope.FILTER.page ? 'active' : ''}">
+                                    <a href="MainController?action=Search&${requestScope.FILTER.query}&page=${p}">${p}</a>
+                                </li>
                             </c:forEach>
                         </ul>
                     </c:if>

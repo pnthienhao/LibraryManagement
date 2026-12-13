@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lms.model.BookDao;
 import lms.model.BookDto;
+import lms.model.LookupDao;
 
 /** Opens the form: empty for a new book, filled when an id is given. */
 @WebServlet(name = "EditBookController", urlPatterns = {"/EditBookController"})
@@ -21,10 +22,9 @@ public class EditBookController extends BaseController {
             }
             request.setAttribute("BOOK", book);
         }
-        request.setAttribute("CATEGORIES", BookDto.CATEGORIES);
-        request.setAttribute("KW", param(request, "kw"));
-        request.setAttribute("PAGE", toInt(param(request, "page"), 1));
-        request.setAttribute("CAT", param(request, "cat"));
+        filter(request);
+        request.setAttribute("CATEGORIES", LookupDao.CATEGORIES.list(true));
+        request.setAttribute("AUTHORS", LookupDao.AUTHORS.list(true));
         return "bookform.jsp";
     }
 }

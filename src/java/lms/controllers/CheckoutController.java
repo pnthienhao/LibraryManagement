@@ -4,7 +4,6 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-
 @WebServlet(name = "CheckoutController", urlPatterns = {"/CheckoutController"})
 public class CheckoutController extends BaseController {
 
@@ -14,6 +13,7 @@ public class CheckoutController extends BaseController {
             fail(request, "Your cart is empty.");
             return "cart.jsp";
         }
+        request.setAttribute("DELIVERY", "PICKUP");
         return "checkout.jsp";
     }
 }

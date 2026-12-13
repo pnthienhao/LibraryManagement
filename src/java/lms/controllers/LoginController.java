@@ -27,7 +27,11 @@ public class LoginController extends BaseController {
         }
         if (valid) {
             UserDto user = new UserDao().checkLogin(userID, password);
-            if (user != null) {
+            if (user == null) {
+                error.setLoginError("Invalid username or password.");
+            } else if (!user.isActive()) {
+                error.setLoginError("This account is locked. Please contact the librarian.");
+            } else {
                 HttpSession old = request.getSession(false);
                 if (old != null) {
                     old.invalidate(); // new session id after login (prevents session fixation)
@@ -35,7 +39,6 @@ public class LoginController extends BaseController {
                 request.getSession(true).setAttribute("USER", user);
                 return "SearchBookController";
             }
-            error.setLoginError("Invalid username or password.");
         }
         request.setAttribute("ERROR", error);
         request.setAttribute("userID", userID);

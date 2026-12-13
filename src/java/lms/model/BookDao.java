@@ -10,30 +10,68 @@ import lms.utils.DbUtils;
 
 public class BookDao {
 
+    private static final String COLUMNS = "SELECT b.id, b.title, b.authorID, a.name AS author, b.categoryID, "
+            + "c.name AS category, b.quantity, b.price, b.stock, b.status ";
+    private static final String FROM = "FROM tblBooks b JOIN tblAuthors a ON b.authorID = a.id "
+            + "JOIN tblCategories c ON b.categoryID = c.id ";
+
     private BookDto map(ResultSet rs) throws Exception {
-        return new BookDto(rs.getInt("id"), rs.getNString("title"), rs.getNString("author"), rs.getNString("category"),
-                rs.getInt("quantity"), rs.getInt("price"), rs.getInt("stock"), rs.getInt("status"));
+        return new BookDto(rs.getInt("id"), rs.getNString("title"), rs.getInt("authorID"), rs.getNString("author"),
+                rs.getInt("categoryID"), rs.getNString("category"), rs.getInt("quantity"), rs.getInt("price"),
+                rs.getInt("stock"), rs.getBoolean("status") ? 1 : 0);
     }
 
-    private String where(String category) {
-        return "WHERE status = 1 AND (title LIKE ? OR author LIKE ?)" + (category.isEmpty() ? "" : " AND category = ?");
-    }
-
-    /** Binds keyword (+ category) and returns the index of the next free parameter. */
-    private int bind(PreparedStatement ps, String keyword, String category) throws SQLException {
-        ps.setNString(1, "%" + keyword + "%");
-        ps.setNString(2, "%" + keyword + "%");
-        int next = 3;
-        if (!category.isEmpty()) {
-            ps.setNString(next++, category);
+    private String where(BookFilter f) {
+        StringBuilder w = new StringBuilder("WHERE b.status = 1 AND (b.title LIKE ? OR a.name LIKE ?)");
+        if (f.getCat() > 0) {
+            w.append(" AND b.categoryID = ?");
         }
-        return next;
+        if (f.getMinPrice() > 0) {
+            w.append(" AND b.price >= ?");
+        }
+        if (f.getMaxPrice() > 0) {
+            w.append(" AND b.price <= ?");
+        }
+        if ("borrow".equals(f.getAvail())) {
+            w.append(" AND b.quantity > 0");
+        } else if ("buy".equals(f.getAvail())) {
+            w.append(" AND b.stock > 0");
+        }
+        return w.toString() + " ";
     }
 
-    public int count(String keyword, String category) throws Exception {
+    /** Binds the filter and returns the index of the next free parameter. */
+    private int bind(PreparedStatement ps, BookFilter f) throws SQLException {
+        int i = 1;
+        ps.setNString(i++, "%" + f.getKw() + "%");
+        ps.setNString(i++, "%" + f.getKw() + "%");
+        if (f.getCat() > 0) {
+            ps.setInt(i++, f.getCat());
+        }
+        if (f.getMinPrice() > 0) {
+            ps.setInt(i++, f.getMinPrice());
+        }
+        if (f.getMaxPrice() > 0) {
+            ps.setInt(i++, f.getMaxPrice());
+        }
+        return i;
+    }
+
+    /** Whitelist: the sort key from the request is never put into SQL directly. */
+    private String orderBy(String sort) {
+        switch (sort) {
+            case "priceAsc": return "b.price ASC, b.id DESC";
+            case "priceDesc": return "b.price DESC, b.id DESC";
+            case "titleAsc": return "b.title ASC";
+            case "titleDesc": return "b.title DESC";
+            default: return "b.id DESC";
+        }
+    }
+
+    public int count(BookFilter f) throws Exception {
         try (Connection con = DbUtils.getConnection();
-                PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM tblBooks " + where(category))) {
-            bind(ps, keyword, category);
+                PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) " + FROM + where(f))) {
+            bind(ps, f);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
@@ -41,13 +79,13 @@ public class BookDao {
         }
     }
 
-    public List<BookDto> search(String keyword, String category, int page, int pageSize) throws Exception {
+    public List<BookDto> search(BookFilter f) throws Exception {
         List<BookDto> result = new ArrayList<>();
-        String sql = "SELECT * FROM tblBooks " + where(category) + " ORDER BY id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+        String sql = COLUMNS + FROM + where(f) + "ORDER BY " + orderBy(f.getSort()) + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
         try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            int next = bind(ps, keyword, category);
-            ps.setInt(next, (page - 1) * pageSize);
-            ps.setInt(next + 1, pageSize);
+            int next = bind(ps, f);
+            ps.setInt(next, (f.getPage() - 1) * BookFilter.PAGE_SIZE);
+            ps.setInt(next + 1, BookFilter.PAGE_SIZE);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     result.add(map(rs));
@@ -59,7 +97,7 @@ public class BookDao {
 
     public BookDto getById(int id) throws Exception {
         try (Connection con = DbUtils.getConnection();
-                PreparedStatement ps = con.prepareStatement("SELECT * FROM tblBooks WHERE id = ? AND status = 1")) {
+                PreparedStatement ps = con.prepareStatement(COLUMNS + FROM + "WHERE b.id = ? AND b.status = 1")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? map(rs) : null;
@@ -68,11 +106,11 @@ public class BookDao {
     }
 
     /** Same title + author already exists (ignoring the book being edited). */
-    public boolean exists(String title, String author, int excludeId) throws Exception {
-        String sql = "SELECT 1 FROM tblBooks WHERE status = 1 AND title = ? AND author = ? AND id <> ?";
+    public boolean exists(String title, int authorId, int excludeId) throws Exception {
+        String sql = "SELECT 1 FROM tblBooks WHERE status = 1 AND title = ? AND authorID = ? AND id <> ?";
         try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setNString(1, title);
-            ps.setNString(2, author);
+            ps.setInt(2, authorId);
             ps.setInt(3, excludeId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
@@ -81,11 +119,11 @@ public class BookDao {
     }
 
     public boolean insert(BookDto b) throws Exception {
-        String sql = "INSERT INTO tblBooks(title, author, category, quantity, price, stock, status) VALUES (?,?,?,?,?,?,1)";
+        String sql = "INSERT INTO tblBooks(title, authorID, categoryID, quantity, price, stock, status) VALUES (?,?,?,?,?,?,1)";
         try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setNString(1, b.getTitle());
-            ps.setNString(2, b.getAuthor());
-            ps.setNString(3, b.getCategory());
+            ps.setInt(2, b.getAuthorId());
+            ps.setInt(3, b.getCategoryId());
             ps.setInt(4, b.getQuantity());
             ps.setInt(5, b.getPrice());
             ps.setInt(6, b.getStock());
@@ -94,12 +132,12 @@ public class BookDao {
     }
 
     public boolean update(BookDto b) throws Exception {
-        String sql = "UPDATE tblBooks SET title = ?, author = ?, category = ?, quantity = ?, price = ?, stock = ? "
+        String sql = "UPDATE tblBooks SET title = ?, authorID = ?, categoryID = ?, quantity = ?, price = ?, stock = ? "
                 + "WHERE id = ? AND status = 1";
         try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setNString(1, b.getTitle());
-            ps.setNString(2, b.getAuthor());
-            ps.setNString(3, b.getCategory());
+            ps.setInt(2, b.getAuthorId());
+            ps.setInt(3, b.getCategoryId());
             ps.setInt(4, b.getQuantity());
             ps.setInt(5, b.getPrice());
             ps.setInt(6, b.getStock());

@@ -8,6 +8,9 @@ public class UserDto implements Serializable {
     private String fullName;
     private String roleID;
     private String password;
+    private String email;
+    private String phone;
+    private int status = 1;
 
     public UserDto() {
         this.roleID = "MB";
@@ -28,8 +31,18 @@ public class UserDto implements Serializable {
     public void setRoleID(String roleID) { this.roleID = roleID; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public int getStatus() { return status; }
+    public void setStatus(int status) { this.status = status; }
 
     public boolean isAdmin() {
         return "AD".equals(roleID);
+    }
+
+    public boolean isActive() {
+        return status == 1;
     }
 }

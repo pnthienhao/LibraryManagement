@@ -7,9 +7,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>
-Book details</title>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+        <title>Book details · FPT University Library</title>
         <link rel="stylesheet" href="styles/bootstrap.min.css">
         <link rel="stylesheet" href="styles/library.css">
     </head>
@@ -19,9 +17,7 @@ Book details</title>
             <form class="card" action="MainController" method="post">
                 <h2 style="margin-top:0">${empty requestScope.BOOK.id or requestScope.BOOK.id == 0 ? 'Add a book' : 'Edit book'}</h2>
                 <input type="hidden" name="id" value="${requestScope.BOOK.id}">
-                <input type="hidden" name="kw" value="<c:out value='${requestScope.KW}'/>">
-                <input type="hidden" name="cat" value="${requestScope.CAT}">
-                <input type="hidden" name="page" value="${requestScope.PAGE}">
+                <%@include file="filterfields.jsp" %>
 
                 <div class="form-group ${not empty requestScope.ERROR.titleError ? 'has-error' : ''}">
                     <label for="title" class="control-label">Title</label>
@@ -30,19 +26,24 @@ Book details</title>
                     <span class="help-block"><c:out value="${requestScope.ERROR.titleError}"/></span>
                 </div>
                 <div class="form-group ${not empty requestScope.ERROR.authorError ? 'has-error' : ''}">
-                    <label for="author" class="control-label">Author</label>
-                    <input id="author" type="text" name="author" class="form-control" maxlength="50"
-                           value="<c:out value='${requestScope.BOOK.author}'/>">
-                    <span class="help-block"><c:out value="${requestScope.ERROR.authorError}"/></span>
-                </div>
-                <div class="form-group ${not empty requestScope.ERROR.categoryError ? 'has-error' : ''}">
-                    <label for="category" class="control-label">Category</label>
-                    <select id="category" name="category" class="form-control">
-                        <c:forEach var="cat" items="${requestScope.CATEGORIES}">
-                            <option value="${cat}" ${cat == requestScope.BOOK.category ? 'selected' : ''}>${cat}</option>
+                    <label for="authorId" class="control-label">Author</label>
+                    <select id="authorId" name="authorId" class="form-control">
+                        <c:forEach var="a" items="${requestScope.AUTHORS}">
+                            <option value="${a.id}" ${a.id == requestScope.BOOK.authorId ? 'selected' : ''}><c:out value="${a.name}"/></option>
                         </c:forEach>
                     </select>
-                    <span class="help-block"><c:out value="${requestScope.ERROR.categoryError}"/></span>
+                    <span class="help-block"><c:out value="${requestScope.ERROR.authorError}"/>
+                        <a href="MainController?action=Lookup&type=author">Manage authors</a></span>
+                </div>
+                <div class="form-group ${not empty requestScope.ERROR.categoryError ? 'has-error' : ''}">
+                    <label for="categoryId" class="control-label">Category</label>
+                    <select id="categoryId" name="categoryId" class="form-control">
+                        <c:forEach var="cg" items="${requestScope.CATEGORIES}">
+                            <option value="${cg.id}" ${cg.id == requestScope.BOOK.categoryId ? 'selected' : ''}><c:out value="${cg.name}"/></option>
+                        </c:forEach>
+                    </select>
+                    <span class="help-block"><c:out value="${requestScope.ERROR.categoryError}"/>
+                        <a href="MainController?action=Lookup&type=category">Manage categories</a></span>
                 </div>
                 <div class="row">
                     <div class="col-sm-4 form-group ${not empty requestScope.ERROR.quantityError ? 'has-error' : ''}">
@@ -65,11 +66,8 @@ Book details</title>
                     </div>
                 </div>
                 <button type="submit" name="action" value="Save" class="btn btn-brass">Save book</button>
-                <c:url var="backUrl" value="MainController">
-                    <c:param name="action" value="Search"/><c:param name="kw" value="${requestScope.KW}"/>
-                    <c:param name="cat" value="${requestScope.CAT}"/><c:param name="page" value="${requestScope.PAGE}"/>
-                </c:url>
-                <a class="btn btn-default" href="${backUrl}">Cancel</a>
+                <a class="btn btn-default"
+                   href="MainController?action=Search&${requestScope.FILTER.query}&page=${requestScope.FILTER.page}">Cancel</a>
             </form>
         </div>
     </body>

@@ -9,6 +9,7 @@ import javax.servlet.http.HttpSession;
 import lms.model.BookError;
 import lms.model.UserDto;
 
+/** Front controller: every request comes here with an "action", the role is checked, then we forward. */
 public class MainController extends HttpServlet {
 
     private static final String LOGIN_PAGE = "login.jsp";
@@ -17,6 +18,14 @@ public class MainController extends HttpServlet {
     private String denied(HttpServletRequest request, String message) {
         request.setAttribute("ERROR", new BookError(message));
         return HOME;
+    }
+
+    private String adminOnly(UserDto user, HttpServletRequest request, String controller) {
+        return user.isAdmin() ? controller : denied(request, "Only librarians can do that.");
+    }
+
+    private String memberOnly(UserDto user, HttpServletRequest request, String controller) {
+        return user.isAdmin() ? denied(request, "Librarians cannot borrow or buy books.") : controller;
     }
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
@@ -32,57 +41,44 @@ public class MainController extends HttpServlet {
             HttpSession session = request.getSession(false);
             UserDto user = session == null ? null : (UserDto) session.getAttribute("USER");
             if (user == null) {
-                url = "Login".equals(action) ? "LoginController" : LOGIN_PAGE;
-            } else {
-                String noAdmin = "Only librarians can do that.";
-                String noCart = "Librarians do not have a shopping cart.";
+                // not signed in: only login and register are allowed
                 switch (action) {
-                    case "Logout":
-                        url = "LogoutController";
-                        break;
-                    case "Search":
-                        url = HOME;
-                        break;
-                    case "Loans":
-                        url = "LoanListController";
-                        break;
-                    case "Return":
-                        url = "ReturnController";
-                        break;
-                    case "Borrow":
-                        url = user.isAdmin() ? denied(request, "Librarians cannot borrow books.") : "BorrowController";
-                        break;
+                    case "Login": url = "LoginController"; break;
+                    case "Register": url = "RegisterController"; break;
+                    default: url = LOGIN_PAGE; break;
+                }
+            } else {
+                switch (action) {
+                    // everyone
+                    case "Logout": url = "LogoutController"; break;
+                    case "Search": url = HOME; break;
+                    case "Loans": url = "LoanListController"; break;
+                    case "Return": url = "ReturnController"; break;
+                    case "Orders": url = "OrderListController"; break;
+                    case "OrderStatus": url = "OrderStatusController"; break;
+                    case "Profile":
+                    case "UpdateProfile":
+                    case "ChangePassword": url = "ProfileController"; break;
+                    // members
+                    case "Borrow": url = memberOnly(user, request, "BorrowController"); break;
+                    case "Renew": url = memberOnly(user, request, "RenewController"); break;
+                    case "AddToCart": url = memberOnly(user, request, "AddToCartController"); break;
+                    case "UpdateCart": url = memberOnly(user, request, "UpdateCartController"); break;
+                    case "Cart": url = memberOnly(user, request, "ViewCartController"); break;
+                    case "Checkout": url = memberOnly(user, request, "CheckoutController"); break;
+                    case "Pay": url = memberOnly(user, request, "PayController"); break;
+                    // librarians
                     case "NewBook":
-                    case "Edit":
-                        url = user.isAdmin() ? "EditBookController" : denied(request, noAdmin);
-                        break;
-                    case "Save":
-                        url = user.isAdmin() ? "SaveBookController" : denied(request, noAdmin);
-                        break;
-                    case "Delete":
-                        url = user.isAdmin() ? "DeleteBookController" : denied(request, noAdmin);
-                        break;
-                    case "AddToCart":
-                        url = user.isAdmin() ? denied(request, noCart) : "AddToCartController";
-                        break;
-                    case "UpdateCart":
-                        url = user.isAdmin() ? denied(request, noCart) : "UpdateCartController";
-                        break;
-                    case "Cart":
-                        url = user.isAdmin() ? denied(request, noCart) : "ViewCartController";
-                        break;
-                    case "Checkout":
-                        url = user.isAdmin() ? denied(request, noCart) : "CheckoutController";
-                        break;
-                    case "Pay":
-                        url = user.isAdmin() ? denied(request, noCart) : "PayController";
-                        break;
-                    case "Orders":
-                        url = "OrderListController";
-                        break;
-                    default:
-                        url = HOME;
-                        break;
+                    case "Edit": url = adminOnly(user, request, "EditBookController"); break;
+                    case "Save": url = adminOnly(user, request, "SaveBookController"); break;
+                    case "Delete": url = adminOnly(user, request, "DeleteBookController"); break;
+                    case "Users":
+                    case "ToggleUser": url = adminOnly(user, request, "UserListController"); break;
+                    case "Lookup":
+                    case "LookupSave":
+                    case "LookupToggle": url = adminOnly(user, request, "LookupController"); break;
+                    case "Dashboard": url = adminOnly(user, request, "DashboardController"); break;
+                    default: url = HOME; break;
                 }
             }
         } catch (Exception e) {

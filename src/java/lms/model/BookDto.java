@@ -1,16 +1,14 @@
 package lms.model;
 
 import java.io.Serializable;
-import java.util.Arrays;
-import java.util.List;
 
 public class BookDto implements Serializable {
 
-    public static final List<String> CATEGORIES = Arrays.asList("Literature", "Technology", "History", "Science", "Other");
-
     private int id;
     private String title;
+    private int authorId;
     private String author;
+    private int categoryId;
     private String category;
     private int quantity; // copies to lend
     private int price;    // VND
@@ -20,10 +18,13 @@ public class BookDto implements Serializable {
     public BookDto() {
     }
 
-    public BookDto(int id, String title, String author, String category, int quantity, int price, int stock, int status) {
+    public BookDto(int id, String title, int authorId, String author, int categoryId, String category,
+            int quantity, int price, int stock, int status) {
         this.id = id;
         this.title = title;
+        this.authorId = authorId;
         this.author = author;
+        this.categoryId = categoryId;
         this.category = category;
         this.quantity = quantity;
         this.price = price;
@@ -35,8 +36,12 @@ public class BookDto implements Serializable {
     public void setId(int id) { this.id = id; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
+    public int getAuthorId() { return authorId; }
+    public void setAuthorId(int authorId) { this.authorId = authorId; }
     public String getAuthor() { return author; }
     public void setAuthor(String author) { this.author = author; }
+    public int getCategoryId() { return categoryId; }
+    public void setCategoryId(int categoryId) { this.categoryId = categoryId; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
     public int getQuantity() { return quantity; }

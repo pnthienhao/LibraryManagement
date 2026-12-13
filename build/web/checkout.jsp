@@ -7,9 +7,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>
-Checkout</title>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+        <title>Checkout · FPT University Library</title>
         <link rel="stylesheet" href="styles/bootstrap.min.css">
         <link rel="stylesheet" href="styles/library.css">
     </head>
@@ -32,14 +30,33 @@ Checkout</title>
                     </tbody>
                 </table>
             </div>
-            <div class="note">This is a demo store: no real payment is taken. “Pay now” always succeeds, “Cancel” keeps everything in your cart.</div>
-            <div class="summary">
-                <div>Amount to pay<div class="total"><fmt:formatNumber value="${sessionScope.CART.total}" pattern="#,##0"/> ₫</div></div>
-                <form action="MainController" method="post" style="display:flex;gap:8px;align-items:center">
-                    <a class="btn btn-default btn-lg" href="MainController?action=Cart&cancelled=1">Cancel</a>
-                    <button type="submit" name="action" value="Pay" class="btn btn-brass btn-lg">Pay now</button>
-                </form>
-            </div>
+
+            <form action="MainController" method="post">
+                <div class="panel" style="margin-top:18px">
+                    <h3>How do you want to get your books?</h3>
+                    <label class="delivery-opt">
+                        <input type="radio" name="delivery" value="PICKUP" ${requestScope.DELIVERY != 'DELIVERY' ? 'checked' : ''}>
+                        Pick up at the library desk (free)
+                    </label>
+                    <label class="delivery-opt">
+                        <input type="radio" name="delivery" value="DELIVERY" ${requestScope.DELIVERY == 'DELIVERY' ? 'checked' : ''}>
+                        Home delivery (free in this demo)
+                    </label>
+                    <div class="form-group ${not empty requestScope.ERROR.addressError ? 'has-error' : ''}" style="margin-bottom:0">
+                        <label for="address" class="control-label">Delivery address (only needed for home delivery)</label>
+                        <textarea id="address" name="address" rows="2" maxlength="200" class="form-control"><c:out value="${requestScope.ADDRESS}"/></textarea>
+                        <span class="help-block"><c:out value="${requestScope.ERROR.addressError}"/></span>
+                    </div>
+                </div>
+                <div class="note">This is a demo store: no real payment is taken. “Pay now” always succeeds, “Cancel” keeps everything in your cart.</div>
+                <div class="summary" style="margin-top:0">
+                    <div>Amount to pay<div class="total"><fmt:formatNumber value="${sessionScope.CART.total}" pattern="#,##0"/> ₫</div></div>
+                    <div>
+                        <a class="btn btn-default btn-lg" href="MainController?action=Cart&cancelled=1">Cancel</a>
+                        <button type="submit" name="action" value="Pay" class="btn btn-brass btn-lg">Pay now</button>
+                    </div>
+                </div>
+            </form>
         </div>
     </body>
 </html>
