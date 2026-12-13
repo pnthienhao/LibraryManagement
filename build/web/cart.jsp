@@ -32,13 +32,22 @@ Your cart</title>
                                         <td class="spine">
                                             <strong><c:out value="${i.title}"/></strong>
                                             <div class="sub"><c:out value="${i.author}"/></div>
+                                            <c:if test="${i.available >= 0}">
+                                                <div class="${i.quantity > i.available ? 'line-warn' : 'sub'}">
+                                                    <c:choose>
+                                                        <c:when test="${i.available == 0}">Not available any more</c:when>
+                                                        <c:otherwise>${i.available} in stock</c:otherwise>
+                                                    </c:choose>
+                                                </div>
+                                            </c:if>
                                         </td>
                                         <td><fmt:formatNumber value="${i.price}" pattern="#,##0"/> ₫</td>
                                         <td>
                                             <form class="qty-form" action="MainController" method="post">
                                                 <input type="hidden" name="action" value="UpdateCart">
                                                 <input type="hidden" name="id" value="${i.bookId}">
-                                                <input type="number" name="quantity" min="1" max="999" value="${i.quantity}" class="form-control input-sm">
+                                                <input type="number" name="quantity" min="1" max="${i.available > 0 ? i.available : 999}" value="${i.quantity}" class="form-control input-sm"
+                                                       onchange="if (this.checkValidity()) { this.form.submit(); } else { this.reportValidity(); }">
                                                 <button type="submit" class="btn btn-line btn-sm">Update</button>
                                                 <button type="submit" name="remove" value="1" class="btn btn-default btn-sm">Remove</button>
                                             </form>
@@ -49,11 +58,19 @@ Your cart</title>
                             </tbody>
                         </table>
                     </div>
+                    <p class="sub" style="margin-top:10px">Change a number and it saves by itself. You cannot order more copies than are in stock.</p>
                     <div class="summary">
                         <div>Total (${sessionScope.CART.count} items)<div class="total"><fmt:formatNumber value="${sessionScope.CART.total}" pattern="#,##0"/> ₫</div></div>
                         <div>
                             <a class="btn btn-default" href="MainController?action=Search">Keep shopping</a>
-                            <a class="btn btn-brass btn-lg" href="MainController?action=Checkout">Checkout</a>
+                            <c:choose>
+                                <c:when test="${requestScope.CART_OK}">
+                                    <a class="btn btn-brass btn-lg" href="MainController?action=Checkout">Checkout</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="btn btn-brass btn-lg disabled" title="Fix the highlighted lines first">Checkout</span>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </c:otherwise>

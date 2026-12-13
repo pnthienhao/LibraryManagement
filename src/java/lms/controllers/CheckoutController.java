@@ -11,7 +11,12 @@ public class CheckoutController extends BaseController {
     protected String handle(HttpServletRequest request, HttpServletResponse response) throws Exception {
         if (cart(request).isEmpty()) {
             fail(request, "Your cart is empty.");
-            return "cart.jsp";
+            return "ViewCartController";
+        }
+        String problem = checkCartStock(cart(request));
+        if (problem != null) {
+            fail(request, problem);
+            return "ViewCartController";
         }
         request.setAttribute("DELIVERY", "PICKUP");
         return "checkout.jsp";

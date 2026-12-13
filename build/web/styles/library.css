@@ -134,6 +134,7 @@ tr.row-off td{color:#98A2B3}
 .panel h3{margin-top:0;font-size:18px}
 .qty-form{display:flex;gap:6px;align-items:center}
 .qty-form input{width:76px}
+.line-warn{color:var(--red);font-weight:600;font-size:13px}
 .summary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .summary .total{font-size:26px;font-weight:800;color:var(--orange-d)}
 .note{background:#E8F2FA;border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 8px 8px 0;margin:16px 0;color:#124a78}

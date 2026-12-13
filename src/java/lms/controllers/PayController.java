@@ -16,7 +16,12 @@ public class PayController extends BaseController {
         Cart cart = cart(request);
         if (cart.isEmpty()) {
             fail(request, "Your cart is empty.");
-            return "cart.jsp";
+            return "ViewCartController";
+        }
+        String problem = checkCartStock(cart);
+        if (problem != null) {
+            fail(request, problem);
+            return "ViewCartController";
         }
         String delivery = "DELIVERY".equals(param(request, "delivery")) ? "DELIVERY" : "PICKUP";
         String address = param(request, "address");
@@ -40,7 +45,7 @@ public class PayController extends BaseController {
             return "OrderListController";
         } catch (OrderException e) {
             fail(request, e.getMessage()); // cart is kept, the member can fix it and try again
-            return "cart.jsp";
+            return "ViewCartController";
         }
     }
 }

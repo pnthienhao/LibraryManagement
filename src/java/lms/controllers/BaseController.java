@@ -5,9 +5,12 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import lms.model.BookDao;
+import lms.model.BookDto;
 import lms.model.BookError;
 import lms.model.BookFilter;
 import lms.model.Cart;
+import lms.model.CartItem;
 import lms.model.UserError;
 import lms.model.UserDto;
 
@@ -100,6 +103,28 @@ public abstract class BaseController extends HttpServlet {
             request.getSession().setAttribute("CART", cart);
         }
         return cart;
+    }
+
+    /**
+     * Refreshes every cart line with the stock that is in the database right now.
+     *
+     * @return a message about the first line that asks for more than is in stock, or null when the whole cart can be paid
+     */
+    protected static String checkCartStock(Cart cart) throws Exception {
+        BookDao dao = new BookDao();
+        String problem = null;
+        for (CartItem item : cart.getItems()) {
+            BookDto book = dao.getById(item.getBookId());
+            int stock = book == null ? 0 : book.getStock();
+            item.setAvailable(stock);
+            if (problem == null && item.getQuantity() > stock) {
+                problem = stock == 0
+                        ? "\"" + item.getTitle() + "\" is not on sale any more. Remove it from your cart."
+                        : "Only " + stock + " copies of \"" + item.getTitle() + "\" are in stock, but your cart has "
+                        + item.getQuantity() + ". Lower the quantity to " + stock + " or less.";
+            }
+        }
+        return problem;
     }
 
     protected static void fail(HttpServletRequest request, String message) {

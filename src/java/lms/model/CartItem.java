@@ -9,6 +9,7 @@ public class CartItem implements Serializable {
     private String author;
     private int price;
     private int quantity;
+    private int available = -1; // copies in stock when the cart was last checked, -1 = not checked yet
 
     public CartItem() {
     }
@@ -31,6 +32,9 @@ public class CartItem implements Serializable {
     public void setPrice(int price) { this.price = price; }
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
+
+    public int getAvailable() { return available; }
+    public void setAvailable(int available) { this.available = available; }
 
     public long getSubtotal() {
         return (long) price * quantity;

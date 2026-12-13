@@ -26,13 +26,14 @@ public class UpdateCartController extends BaseController {
                 cart.update(id, 0);
                 fail(request, "This book is no longer on sale, so it was removed from your cart.");
             } else if (quantity > book.getStock()) {
-                cart.update(id, book.getStock());
-                fail(request, "Only " + book.getStock() + " copies are in stock. We adjusted your quantity.");
+                // refuse the change: the cart keeps the quantity it had before
+                fail(request, "Only " + book.getStock() + " copies of \"" + book.getTitle()
+                        + "\" are in stock, so the quantity was not changed. Choose " + book.getStock() + " or fewer.");
             } else {
                 cart.update(id, quantity);
                 request.setAttribute("MSG", "Cart updated.");
             }
         }
-        return "cart.jsp";
+        return "ViewCartController";
     }
 }

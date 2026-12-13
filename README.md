@@ -136,7 +136,7 @@ flowchart LR
 
 1. Tap **Add to cart** on a book that is in stock. The cart badge in the top bar counts your items.
 
-1. In the **Cart** you can change quantities or remove books. The cart lives in your session, so it stays until you pay or sign out.
+1. In the **Cart** you can change quantities or remove books. The cart lives in your session, so it stays until you pay or sign out. A quantity above the copies in stock is refused (the cart keeps its old number), each line shows how many are in stock, and **Checkout** stays locked while any line asks for more than that.
 
 1. **Checkout** shows the order and asks how you want to get the books: **pick up at the library** or **home delivery** (an address is needed).
 
