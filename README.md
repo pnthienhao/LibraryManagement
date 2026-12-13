@@ -6,51 +6,72 @@ It is written in Java (Servlet/JSP) with a SQL Server database and no framework.
 
 > This project is not affiliated with FPT University. The name and colors are only used as a theme.
 
-
-
 ## Table of contents
 
 1. [Features](#features)
-2. [How the app works](#how-the-app-works)
-3. [Tech stack](#tech-stack)
-4. [Architecture](#architecture)
-5. [Database](#database)
-6. [Getting started](#getting-started)
-7. [Demo accounts and a quick tour](#demo-accounts-and-a-quick-tour)
-8. [Business rules](#business-rules)
-9. [Security notes](#security-notes)
-10. [Project structure](#project-structure)
-11. [Troubleshooting](#troubleshooting)
-12. [Known limitations and roadmap](#known-limitations-and-roadmap)
-13. [Credits](#credits)
-14. [Author](#author)
+
+1. [How the app works](#how-the-app-works)
+
+1. [Tech stack](#tech-stack)
+
+1. [Architecture](#architecture)
+
+1. [Database](#database)
+
+1. [Getting started](#getting-started)
+
+1. [Demo accounts and a quick tour](#demo-accounts-and-a-quick-tour)
+
+1. [Business rules](#business-rules)
+
+1. [Security notes](#security-notes)
+
+1. [Project structure](#project-structure)
+
+1. [Troubleshooting](#troubleshooting)
+
+1. [Known limitations and roadmap](#known-limitations-and-roadmap)
+
+1. [Credits](#credits)
+
+1. [Author](#author)
 
 ## Features
 
 **For everyone**
 
 - Create an account, sign in, edit your profile (name, email, phone) and change your password.
+
 - Search the catalog by title or author, filter by category and price range, show only books you can borrow or buy, and sort by newest, price or title. Results are paginated.
 
 **For members (students)**
 
 - **Borrow** books (up to 3 at a time, 14 days each), **renew** a loan once for 7 more days, and **return** books online. Overdue loans are flagged and late returns get a fee (2,000 ₫ per day).
+
 - **Buy** books: add to a shopping cart, change quantities, check out, choose **pick up at the library** or **home delivery**, and follow the order status (pending, confirmed, completed, cancelled).
+
 - A member can cancel an order while it is still pending. The books go back in stock automatically.
+
 - Checkout is a **demo**: "Pay now" always succeeds, "Cancel" leaves every book in the cart.
 
 **For librarians (admin)**
 
 - Add, edit and remove books (soft delete). Each book has its own author, category, price, and separate counts for copies to **lend** and copies to **sell**.
+
 - Manage **categories** and **authors** on their own pages (add, rename, disable).
+
 - Manage **users**: search members, lock and unlock accounts.
+
 - Confirm, complete or cancel orders, and see every loan and order.
+
 - **Dashboard** with revenue for the last 6 months, most borrowed books, overdue loans and books running low on stock (charts use Chart.js).
 
 **Other details**
 
 - Forms are checked on the server, and error messages are shown next to the field that has the problem. They travel in error objects (`UserError`, `BookError`, `OrderError`) as request attributes, not in the session.
+
 - Borrowing, returning, renewing, checkout and cancelling an order are saved as a single step, so stock never goes wrong (no selling the same last copy twice).
+
 - Permissions are checked on the server. A member cannot use librarian pages even by typing the address directly.
 
 ## How the app works
@@ -78,22 +99,30 @@ flowchart TD
 ### 1. Getting in
 
 1. A visitor opens the site and sees the **sign-in page**. A new person taps **Create an account**, picks a username, enters a full name and a password (email and phone are optional), and is sent back to sign-in.
-2. After signing in, everyone lands on the **catalog**, which is the home page. It greets you by the time of day, for example "Good morning, An Tran".
-3. A locked account cannot sign in. It sees a message asking to contact the librarian.
-4. The name in the top bar opens the **profile**, where you can change your details and your password. **Log out** ends the session.
+
+1. After signing in, everyone lands on the **catalog**, which is the home page. It greets you by the time of day, for example "Good morning, An Tran".
+
+1. A locked account cannot sign in. It sees a message asking to contact the librarian.
+
+1. The name in the top bar opens the **profile**, where you can change your details and your password. **Log out** ends the session.
 
 ### 2. Finding a book
 
 - Type in the search box (title or author), tap a **category tile**, or use the bar under the tiles to sort, set a price range, or show only books you can borrow or buy.
+
 - Every book is a card with its cover, title, author, price (or "Not for sale right now") and how many copies can be borrowed or bought.
+
 - Results come 8 per page. Whatever you do on the page (borrow, add to cart, edit a book...) brings you back to the same search and the same page.
 
 ### 3. Borrowing a book (member)
 
 1. Tap **Borrow** on a book that has copies to lend. You can hold at most 3 books at a time and not the same book twice.
-2. The book appears in **My loans** with its due date, 14 days from today.
-3. Before the due date you can tap **Renew** once to get 7 more days.
-4. Tap **Return** when you are done. If you are late, a fee of 2,000 ₫ per late day is fixed at that moment and shown in the list.
+
+1. The book appears in **My loans** with its due date, 14 days from today.
+
+1. Before the due date you can tap **Renew** once to get 7 more days.
+
+1. Tap **Return** when you are done. If you are late, a fee of 2,000 ₫ per late day is fixed at that moment and shown in the list.
 
 ```mermaid
 flowchart LR
@@ -106,10 +135,14 @@ flowchart LR
 ### 4. Buying a book (member)
 
 1. Tap **Add to cart** on a book that is in stock. The cart badge in the top bar counts your items.
-2. In the **Cart** you can change quantities or remove books. The cart lives in your session, so it stays until you pay or sign out.
-3. **Checkout** shows the order and asks how you want to get the books: **pick up at the library** or **home delivery** (an address is needed).
-4. **Cancel** takes you back to the cart with every book still inside. **Pay now** is simulated and always succeeds: the stock is reduced, the cart is emptied and the order is created as **Pending**.
-5. The librarian confirms the order and later marks it completed. A member can cancel while it is still pending. Cancelling puts the books back in stock.
+
+1. In the **Cart** you can change quantities or remove books. The cart lives in your session, so it stays until you pay or sign out.
+
+1. **Checkout** shows the order and asks how you want to get the books: **pick up at the library** or **home delivery** (an address is needed).
+
+1. **Cancel** takes you back to the cart with every book still inside. **Pay now** is simulated and always succeeds: the stock is reduced, the cart is emptied and the order is created as **Pending**.
+
+1. The librarian confirms the order and later marks it completed. A member can cancel while it is still pending. Cancelling puts the books back in stock.
 
 ```mermaid
 stateDiagram-v2
@@ -125,10 +158,15 @@ stateDiagram-v2
 ### 5. The librarian's day
 
 - **Dashboard:** revenue of the last 6 months, most borrowed books, overdue loans and books that are running low.
+
 - **Orders:** confirm new orders, mark them completed, or cancel them.
+
 - **Loans:** see every loan and return a book for a member.
+
 - **Books:** add, edit or remove books from the catalog. A book needs an author and a category from the lists, copies to lend, copies to sell and a price.
+
 - **Categories and Authors:** add, rename or disable them. An item that active books still use cannot be disabled.
+
 - **Users:** search members and lock or unlock an account.
 
 ### 6. What happens when you click a button
@@ -154,14 +192,17 @@ sequenceDiagram
 ```
 
 - A **green box** means success. A **red box** means the action was refused (for example "You can borrow at most 3 books at a time").
+
 - On forms, each wrong field gets its own message under it. These messages travel in small error objects (`UserError`, `BookError`, `OrderError`), not in the session.
+
 - If something unexpected breaks, the error is written to the server log and the user sees a short, friendly message.
+
 - Typing a controller address such as `/SaveBookController` in the browser returns 404, and a member who types a librarian address is sent back to the catalog with a message.
 
 ### Page map
 
 | Page | Who | What it is for |
-|---|---|---|
+| --- | --- | --- |
 | `login.jsp` | visitor | sign in |
 | `register.jsp` | visitor | create a member account |
 | `search.jsp` | signed in | catalog: search, categories, filters, borrow and add to cart |
@@ -178,7 +219,7 @@ sequenceDiagram
 ## Tech stack
 
 | Layer | Technology |
-|---|---|
+| --- | --- |
 | Language | Java 8+ |
 | Web | Servlet 4.0 (`javax.servlet`), JSP 2.3, JSTL 1.2 |
 | Server | Apache Tomcat 9 |
@@ -204,16 +245,21 @@ flowchart LR
 ```
 
 - **`MainController`** reads the `action` parameter, checks the user's role, and forwards to the right sub-controller. It also sets UTF-8 before reading any parameter.
+
 - **`BaseController`** is the shared skeleton of every sub-controller: it runs `handle()`, logs exceptions, and always forwards to the returned URL.
+
 - **Sub-controllers** (`LoginController`, `SearchBookController`, `BorrowController`, ...) hold one use case each.
+
 - **DAO / DTO**: `BookDao`, `LoanDao`, `OrderDao`, `UserDao` talk to SQL Server with `PreparedStatement` and try-with-resources. DTOs are plain serializable beans.
+
 - **`AccessFilter`** runs only for direct requests: JSPs require a logged-in user, and typing `/SaveBookController` in the address bar returns 404 (forwards from `MainController` skip the filter).
+
 - **Views** are JSP + JSTL. `welcome.jsp` is the shared header and flash-message area.
 
 ### Actions
 
 | `action` | Controller | Who | Result |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `Login` | `LoginController` | visitor | create session (locked accounts are refused) |
 | `Register` | `RegisterController` | visitor | create a member account |
 | `Logout` | `LogoutController` | logged in | destroy session |
@@ -261,7 +307,7 @@ erDiagram
 ```
 
 | Table | Purpose | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `tblUsers` | accounts | `roleID` is `AD` (librarian) or `MB` (member); SHA-256 password; email, phone; `status = 0` means locked |
 | `tblCategories`, `tblAuthors` | lookup lists | unique names; `status = 0` means disabled |
 | `tblBooks` | catalog | `authorID`, `categoryID`; `quantity` = copies to lend, `stock` = copies to sell, `price` in VND, `status = 0` means removed |
@@ -272,6 +318,7 @@ erDiagram
 Important constraints:
 
 - `UX_Loans_Active` is a **unique filtered index** on `(userID, bookId) WHERE returnDate IS NULL`: a member can never hold two active loans of the same book, even with concurrent requests.
+
 - `CHECK` constraints keep quantities, prices, roles and order statuses valid; foreign keys protect history.
 
 ## Getting started
@@ -279,35 +326,47 @@ Important constraints:
 ### Prerequisites
 
 - JDK 8 or newer
+
 - Apache Tomcat 9
+
 - Microsoft SQL Server (Express is fine) with **TCP/IP enabled on port 1433** and **SQL Server authentication** (mixed mode) turned on
+
 - NetBeans (the project is a NetBeans Ant project)
 
 ### Steps
 
 1. **Clone** the repository.
+
    ```bash
    git clone https://github.com/pnthienhao/LibraryManagement.git
    ```
-2. **Create the database.** Open `sql/LibraryManagement.sql` in SQL Server Management Studio and run the whole script.
+
+1. **Create the database.** Open `sql/LibraryManagement.sql` in SQL Server Management Studio and run the whole script.
+
    > The script **drops and recreates** the `LibraryManagement` database. Do not run it again if you want to keep your data.
-3. **Configure the connection** in `src/java/lms/utils/DbUtils.java`:
+
+1. **Configure the connection** in `src/java/lms/utils/DbUtils.java`:
+
    ```java
    private static final String DB_NAME = "LibraryManagement";
    private static final String DB_USER_NAME = "SA";
    private static final String DB_PASSWORD = "12345";
    ```
-4. **Open the project** in NetBeans (File → Open Project → `LibraryManagement`). Make sure `lib/sqljdbc4.jar` and the JSTL library are in the project's Libraries.
-5. **Run** the project with Tomcat 9, then open:
+
+1. **Open the project** in NetBeans (File → Open Project → `LibraryManagement`). Make sure `lib/sqljdbc4.jar` and the JSTL library are in the project's Libraries.
+
+1. **Run** the project with Tomcat 9, then open:
+
    ```
    http://localhost:8080/LibraryManagement/login.jsp
    ```
+
    The context path comes from `web/META-INF/context.xml`.
 
 ## Demo accounts and a quick tour
 
 | Username | Password | Role |
-|---|---|---|
+| --- | --- | --- |
 | `admin` | `admin123` | Librarian |
 | `member` | `member123` | Member (has an overdue loan and a renewed loan) |
 | `tiendo` | `tiendo` | Member |
@@ -330,7 +389,7 @@ INSERT tblUsers(userID, fullName, roleID, password) VALUES
 ## Business rules
 
 | Rule | Value |
-|---|---|
+| --- | --- |
 | Max active loans per member | 3 |
 | Loan period | 14 days |
 | Renewal | once, +7 days, not allowed after the due date |
@@ -357,10 +416,15 @@ INSERT tblUsers(userID, fullName, roleID, password) VALUES
 ## Security notes
 
 - All SQL uses `PreparedStatement` (no string concatenation of user input; the only concatenated values are integer ids).
+
 - User-supplied text is escaped with `<c:out>` in JSPs (XSS).
+
 - A new session is created at login (prevents session fixation).
+
 - Passwords are stored as SHA-256 hashes.
+
 - Every state-changing action is a POST form, and roles are enforced in `MainController`.
+
 - Sub-controllers and JSPs are protected from direct access by `AccessFilter`.
 
 ## Project structure
@@ -375,7 +439,8 @@ LibraryManagement/
 │   ├── model/                        # Dao + Dto classes, error objects, Cart, CartItem, BookFilter
 │   └── utils/                        # DbUtils, PasswordUtils
 └── web/
-    ├── Logo_FPT_Education.png        # school logo shown in the header and on the sign-in page
+    ├── images/
+    │   └── Logo_FPT_Education.png  # school logo shown in the header and on the sign-in page
     ├── login.jsp, register.jsp       # public pages
     ├── welcome.jsp                   # shared header + flash messages
     ├── filterfields.jsp              # hidden fields that keep the catalog filter
@@ -395,7 +460,7 @@ LibraryManagement/
 ## Troubleshooting
 
 | Problem | Fix |
-|---|---|
+| --- | --- |
 | `Cannot insert duplicate key ... tblUsers` | Two users share the same `userID`. Usernames must be unique. |
 | Login or any page shows a connection error | Check SQL Server is running, TCP/IP is enabled on port 1433, SQL authentication is on, and `DbUtils` has the right user and password. |
 | `The driver could not establish a secure connection` | The old `sqljdbc4.jar` cannot talk TLS to newer SQL Server versions. Switch to Microsoft's current `mssql-jdbc` driver and append `;encrypt=false;trustServerCertificate=true` to the URL in `DbUtils`. |
@@ -408,10 +473,15 @@ LibraryManagement/
 ## Known limitations and roadmap
 
 - Passwords use unsalted SHA-256. A production system should use BCrypt or Argon2.
+
 - There are no CSRF tokens.
+
 - Payment is simulated; there is no real gateway.
+
 - Because messages travel in the request, actions use `forward`, so refreshing a result page re-sends the last POST. Duplicate borrows are blocked by the unique index, a second checkout finds an empty cart, and a repeated status change is refused by the order flow.
+
 - A book has exactly one author, and the late-fee rate and loan limits are constants in `LoanDao`.
+
 - Book covers are generated with CSS; there is no image upload.
 
 Ideas for next steps: book cover upload, reservations (a waiting list for books that are out), fines that must be paid before borrowing again, email notifications, an activity log, unit tests for the DAO layer, and a Maven or Docker setup.
