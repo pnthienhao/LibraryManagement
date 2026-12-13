@@ -440,7 +440,7 @@ LibraryManagement/
 │   └── utils/                        # DbUtils, PasswordUtils
 └── web/
     ├── images/
-    │   └── Logo_FPT_Education.png  # school logo shown in the header and on the sign-in page
+    │   └── Logo_FPT_Education.png    # school logo shown in the header and on the sign-in page
     ├── login.jsp, register.jsp       # public pages
     ├── welcome.jsp                   # shared header + flash messages
     ├── filterfields.jsp              # hidden fields that keep the catalog filter
