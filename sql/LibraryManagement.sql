@@ -1,4 +1,4 @@
--- Re-run from scratch: this script drops the old database.
+﻿-- Re-run from scratch: this script drops the old database.
 USE master;
 GO
 IF DB_ID('LibraryManagement') IS NOT NULL
@@ -74,9 +74,9 @@ CREATE TABLE tblOrderDetails(
 
 -- ===================== sample data =====================
 INSERT tblUsers(userID, fullName, roleID, password, email, phone) VALUES
-('admin',  N'Lan Nguyen (Librarian)', 'AD', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','admin123'),  2), 'lan@library.local',  NULL),
+('admin',  N'Hao Pham Nguyen Thien', 'AD', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','admin123'),  2), 'haopnt@fe.edu.vn',  NULL),
 ('member', N'An Tran',                'MB', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','member123'), 2), 'an@example.com',      '0901234567'),
-('tiendo', N'Tien Do',                'MB', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','tiendo'),    2), 'tien@example.com',    NULL);
+('binz', N'Nguyen Su Bin',                'MB', CONVERT(VARCHAR(64), HASHBYTES('SHA2_256','binz123'),    2), 'binz@example.com',    NULL);
 
 INSERT tblCategories(name) VALUES (N'Literature'),(N'Technology'),(N'History'),(N'Science'),(N'Other');
 INSERT tblAuthors(name) VALUES (N'Tô Hoài'),(N'Paulo Coelho'),(N'Vũ Trọng Phụng'),(N'Robert C. Martin'),(N'Kathy Sierra'),
@@ -100,19 +100,19 @@ INSERT tblBooks(title, authorID, categoryID, quantity, price, stock) VALUES
 DECLARE @t DATE = CAST(GETDATE() AS DATE);
 INSERT tblLoans(userID, bookId, borrowDate, dueDate, returnDate, renewCount, fine) VALUES
 ('member', 3, DATEADD(DAY,-20,@t), DATEADD(DAY, -6,@t), NULL,               0, 0),
-('tiendo', 2, DATEADD(DAY,-10,@t), DATEADD(DAY,  4,@t), NULL,               0, 0),
+('binz', 2, DATEADD(DAY,-10,@t), DATEADD(DAY,  4,@t), NULL,               0, 0),
 ('member', 6, DATEADD(DAY,-15,@t), DATEADD(DAY,  6,@t), NULL,               1, 0),
 ('member', 1, DATEADD(DAY,-40,@t), DATEADD(DAY,-26,@t), DATEADD(DAY,-30,@t), 0, 0),
-('tiendo', 4, DATEADD(DAY,-50,@t), DATEADD(DAY,-36,@t), DATEADD(DAY,-30,@t), 0, 12000),
+('binz', 4, DATEADD(DAY,-50,@t), DATEADD(DAY,-36,@t), DATEADD(DAY,-30,@t), 0, 12000),
 ('member', 4, DATEADD(DAY,-70,@t), DATEADD(DAY,-56,@t), DATEADD(DAY,-60,@t), 0, 0);
 
 -- orders spread over the last months so the dashboard chart has data
 INSERT tblOrders(userID, orderDate, total, status, deliveryMethod, address) VALUES
 ('member', DATEADD(MONTH,-4,GETDATE()), 389000, 'COMPLETED', 'PICKUP',   NULL),
 ('member', DATEADD(MONTH,-3,GETDATE()), 347000, 'COMPLETED', 'DELIVERY', N'12 Nguyen Hue, District 1, Ho Chi Minh City'),
-('tiendo', DATEADD(MONTH,-2,GETDATE()), 465000, 'COMPLETED', 'PICKUP',   NULL),
+('binz', DATEADD(MONTH,-2,GETDATE()), 465000, 'COMPLETED', 'PICKUP',   NULL),
 ('member', DATEADD(MONTH,-1,GETDATE()), 373000, 'CONFIRMED', 'PICKUP',   NULL),
-('tiendo', DATEADD(DAY,-3,GETDATE()),   420000, 'PENDING',   'DELIVERY', N'5 Tran Phu Street, Phan Thiet, Lam Dong');
+('binz', DATEADD(DAY,-3,GETDATE()),   420000, 'PENDING',   'DELIVERY', N'5 Tran Phu Street, Phan Thiet, Lam Dong');
 INSERT tblOrderDetails(orderID, bookId, price, quantity) VALUES
 (1, 4, 389000, 1),
 (2, 2,  79000, 2), (2, 7, 189000, 1),

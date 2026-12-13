@@ -13,11 +13,13 @@ public class UpdateCartController extends BaseController {
     @Override
     protected String handle(HttpServletRequest request, HttpServletResponse response) throws Exception {
         int id = toInt(param(request, "id"), 0);
-        int quantity = toInt(param(request, "quantity"), 1);
+        int quantity = toInt(param(request, "quantity"), -1);
         Cart cart = cart(request);
         if (request.getParameter("remove") != null) {
             cart.update(id, 0);
             request.setAttribute("MSG", "Removed from your cart.");
+        } else if (quantity < 1) {
+            fail(request, "Quantity must be a whole number of 1 or more. Use Remove to take a book out of the cart.");
         } else {
             BookDto book = new BookDao().getById(id);
             if (book == null) {

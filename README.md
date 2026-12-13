@@ -369,7 +369,7 @@ Important constraints:
 | --- | --- | --- |
 | `admin` | `admin123` | Librarian |
 | `member` | `member123` | Member (has an overdue loan and a renewed loan) |
-| `tiendo` | `tiendo` | Member |
+| `binz` | `binz123` | Member |
 
 You can also create your own account on the **Create an account** page.
 
@@ -399,6 +399,8 @@ INSERT tblUsers(userID, fullName, roleID, password) VALUES
 | Book title length | up to 100 characters |
 | Copies to lend / to sell | 0 to 999 |
 | Price | 0 to 10,000,000 VND |
+| Price filter in the catalog | "from" and "to" are optional (blank = no limit), whole numbers from 0 to 10,000,000, and "from" cannot be higher than "to" |
+| Cart quantity | a whole number of 1 or more, up to the copies in stock (use Remove to delete a line) |
 | Duplicate book | same title + same author is rejected |
 | Remove a book | refused while any copy is still borrowed |
 | Disable a category or author | refused while active books use it |

@@ -26,10 +26,10 @@ public class BookDao {
         if (f.getCat() > 0) {
             w.append(" AND b.categoryID = ?");
         }
-        if (f.getMinPrice() > 0) {
+        if (f.getMinPrice() >= 0) {
             w.append(" AND b.price >= ?");
         }
-        if (f.getMaxPrice() > 0) {
+        if (f.getMaxPrice() >= 0) {
             w.append(" AND b.price <= ?");
         }
         if ("borrow".equals(f.getAvail())) {
@@ -40,18 +40,23 @@ public class BookDao {
         return w.toString() + " ";
     }
 
+    /** A typed % or _ is searched as a normal character, not as a wildcard. */
+    private static String like(String keyword) {
+        return "%" + keyword.replace("[", "[[]").replace("%", "[%]").replace("_", "[_]") + "%";
+    }
+
     /** Binds the filter and returns the index of the next free parameter. */
     private int bind(PreparedStatement ps, BookFilter f) throws SQLException {
         int i = 1;
-        ps.setNString(i++, "%" + f.getKw() + "%");
-        ps.setNString(i++, "%" + f.getKw() + "%");
+        ps.setNString(i++, like(f.getKw()));
+        ps.setNString(i++, like(f.getKw()));
         if (f.getCat() > 0) {
             ps.setInt(i++, f.getCat());
         }
-        if (f.getMinPrice() > 0) {
+        if (f.getMinPrice() >= 0) {
             ps.setInt(i++, f.getMinPrice());
         }
-        if (f.getMaxPrice() > 0) {
+        if (f.getMaxPrice() >= 0) {
             ps.setInt(i++, f.getMaxPrice());
         }
         return i;

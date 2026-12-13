@@ -16,8 +16,9 @@ public class BookFilter implements Serializable {
     private String sort = "newest";
     private String avail = ""; // "", "borrow" or "buy"
     private int cat;           // category id, 0 = all
-    private int minPrice;      // 0 = no limit
-    private int maxPrice;      // 0 = no limit
+    private int minPrice = -1; // -1 = field left blank = no limit (0 is a real value)
+    private int maxPrice = -1;
+    private String priceError = ""; // set when the price range is wrong
     private int page = 1;
 
     public String getKw() { return kw; }
@@ -32,6 +33,8 @@ public class BookFilter implements Serializable {
     public void setMinPrice(int minPrice) { this.minPrice = minPrice; }
     public int getMaxPrice() { return maxPrice; }
     public void setMaxPrice(int maxPrice) { this.maxPrice = maxPrice; }
+    public String getPriceError() { return priceError; }
+    public void setPriceError(String priceError) { this.priceError = priceError; }
     public int getPage() { return page; }
     public void setPage(int page) { this.page = page; }
 
@@ -42,8 +45,8 @@ public class BookFilter implements Serializable {
 
     /** Same filter but for another category: used by the category chips. */
     public String queryForCat(int categoryId) {
-        return "kw=" + encode(kw) + "&cat=" + categoryId + "&sort=" + sort + "&minPrice=" + minPrice
-                + "&maxPrice=" + maxPrice + "&avail=" + avail;
+        return "kw=" + encode(kw) + "&cat=" + categoryId + "&sort=" + sort + "&minPrice=" + (minPrice < 0 ? "" : String.valueOf(minPrice))
+                + "&maxPrice=" + (maxPrice < 0 ? "" : String.valueOf(maxPrice)) + "&avail=" + avail;
     }
 
     private static String encode(String s) {

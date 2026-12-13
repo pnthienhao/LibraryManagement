@@ -57,15 +57,34 @@ public abstract class BaseController extends HttpServlet {
         return (UserDto) request.getSession().getAttribute("USER");
     }
 
+    private static final int BAD_PRICE = -2;
+
+    /** Blank = -1 (no limit), a valid price = the number, anything else = BAD_PRICE. */
+    private static int price(String text) {
+        if (text.isEmpty()) {
+            return -1;
+        }
+        int n = toInt(text, BAD_PRICE);
+        return n < 0 || n > 10000000 ? BAD_PRICE : n;
+    }
+
     /** Reads search / filter / sort / page from the request and exposes it to the JSP as FILTER. */
     protected static BookFilter filter(HttpServletRequest request) {
         BookFilter f = new BookFilter();
-        f.setKw(param(request, "kw"));
+        String kw = param(request, "kw");
+        f.setKw(kw.length() > 100 ? kw.substring(0, 100) : kw);
         f.setCat(Math.max(0, toInt(param(request, "cat"), 0)));
         String sort = param(request, "sort");
         f.setSort(BookFilter.SORTS.contains(sort) ? sort : "newest");
-        f.setMinPrice(Math.max(0, toInt(param(request, "minPrice"), 0)));
-        f.setMaxPrice(Math.max(0, toInt(param(request, "maxPrice"), 0)));
+        int min = price(param(request, "minPrice"));
+        int max = price(param(request, "maxPrice"));
+        if (min == BAD_PRICE || max == BAD_PRICE) {
+            f.setPriceError("Enter prices as whole numbers from 0 to 10,000,000.");
+        } else if (min >= 0 && max >= 0 && min > max) {
+            f.setPriceError("The lowest price cannot be higher than the highest price.");
+        }
+        f.setMinPrice(min == BAD_PRICE ? -1 : min);
+        f.setMaxPrice(max == BAD_PRICE ? -1 : max);
         String avail = param(request, "avail");
         f.setAvail("borrow".equals(avail) || "buy".equals(avail) ? avail : "");
         f.setPage(Math.max(1, toInt(param(request, "page"), 1)));

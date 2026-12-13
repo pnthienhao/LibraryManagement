@@ -94,6 +94,7 @@ a{color:var(--orange-d)}a:hover{color:var(--orange)}
 .filterbar label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
 .filterbar .form-control{height:36px}
 .filterbar .price-in{width:120px}
+.price-error{flex-basis:100%;color:var(--red);font-weight:600;font-size:13px}
 
 /* catalog grid: every card is a little book */
 .page-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:8px 0 18px}

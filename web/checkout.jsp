@@ -36,11 +36,11 @@
                     <h3>How do you want to get your books?</h3>
                     <label class="delivery-opt">
                         <input type="radio" name="delivery" value="PICKUP" ${requestScope.DELIVERY != 'DELIVERY' ? 'checked' : ''}>
-                        Pick up at the library desk (free)
+                        <span>Pick up at the library desk (free)</span>
                     </label>
                     <label class="delivery-opt">
                         <input type="radio" name="delivery" value="DELIVERY" ${requestScope.DELIVERY == 'DELIVERY' ? 'checked' : ''}>
-                        Home delivery (free in this demo)
+                        <span>Home delivery (free in this demo)</span>
                     </label>
                     <div class="form-group ${not empty requestScope.ERROR.addressError ? 'has-error' : ''}" style="margin-bottom:0">
                         <label for="address" class="control-label">Delivery address (only needed for home delivery)</label>

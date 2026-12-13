@@ -51,15 +51,15 @@
                         <option value="titleDesc" ${requestScope.FILTER.sort == 'titleDesc' ? 'selected' : ''}>Title: Z to A</option>
                     </select>
                 </div>
-                <div>
+                <div class="${not empty requestScope.FILTER.priceError ? 'has-error' : ''}">
                     <label for="minPrice">Price from (₫)</label>
-                    <input id="minPrice" type="number" name="minPrice" form="sf" min="0" step="1000" class="form-control price-in"
-                           value="${requestScope.FILTER.minPrice == 0 ? '' : requestScope.FILTER.minPrice}">
+                    <input id="minPrice" type="number" name="minPrice" form="sf" min="0" max="10000000" step="1000" class="form-control price-in"
+                           value="${requestScope.FILTER.minPrice < 0 ? '' : requestScope.FILTER.minPrice}">
                 </div>
-                <div>
+                <div class="${not empty requestScope.FILTER.priceError ? 'has-error' : ''}">
                     <label for="maxPrice">to (₫)</label>
-                    <input id="maxPrice" type="number" name="maxPrice" form="sf" min="0" step="1000" class="form-control price-in"
-                           value="${requestScope.FILTER.maxPrice == 0 ? '' : requestScope.FILTER.maxPrice}">
+                    <input id="maxPrice" type="number" name="maxPrice" form="sf" min="0" max="10000000" step="1000" class="form-control price-in"
+                           value="${requestScope.FILTER.maxPrice < 0 ? '' : requestScope.FILTER.maxPrice}">
                 </div>
                 <div>
                     <label for="avail">Availability</label>
@@ -71,6 +71,9 @@
                 </div>
                 <button type="submit" form="sf" class="btn btn-brass">Apply</button>
                 <a class="btn btn-default" href="MainController?action=Search">Reset</a>
+                <c:if test="${not empty requestScope.FILTER.priceError}">
+                    <div class="price-error"><c:out value="${requestScope.FILTER.priceError}"/></div>
+                </c:if>
             </div>
 
             <div class="page-head">
@@ -82,7 +85,7 @@
 
             <c:choose>
                 <c:when test="${empty requestScope.LIST}">
-                    <div class="empty">No books match your search. Try a shorter keyword or clear some filters.</div>
+                    <div class="empty">${empty requestScope.FILTER.priceError ? 'No books match your search. Try a shorter keyword or clear some filters.' : 'Fix the price range above to see results.'}</div>
                 </c:when>
                 <c:otherwise>
                     <div class="book-grid">
