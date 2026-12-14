@@ -18,7 +18,7 @@ public class ReturnController extends BaseController {
         if (fine < 0) {
             fail(request, "This loan was already returned or is not yours.");
         } else if (fine > 0) {
-            request.setAttribute("MSG", "Book returned. Late fee: " + String.format(Locale.US, "%,d", fine) + " ₫.");
+            request.setAttribute("MSG", "Book returned. Late fee: " + String.format(Locale.US, "%,d", fine) + " ₫. Pay it in the list below before you borrow again.");
         } else {
             request.setAttribute("MSG", "Book returned. Thank you!");
         }

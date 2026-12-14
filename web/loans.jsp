@@ -15,8 +15,15 @@
         <%@include file="welcome.jsp" %>
         <div class="container">
             <div class="page-head"><h2>${sessionScope.USER.admin ? 'All loans' : 'My loans'}</h2></div>
+            <c:if test="${not sessionScope.USER.admin and (requestScope.FINES_DUE > 0 or requestScope.OVERDUE_COUNT > 0)}">
+                <div class="alert alert-warning">
+                    <strong>You cannot borrow or renew right now.</strong>
+                    <c:if test="${requestScope.OVERDUE_COUNT > 0}">${requestScope.OVERDUE_COUNT} book(s) are overdue: return them.</c:if>
+                    <c:if test="${requestScope.FINES_DUE > 0}">You owe <fmt:formatNumber value="${requestScope.FINES_DUE}" pattern="#,##0"/> ₫ in late fees: pay it in the list below.</c:if>
+                </div>
+            </c:if>
             <div class="note" style="margin-top:0">Loans last 14 days. You can renew once for 7 more days (not after the due date).
-                A late return costs 2,000 ₫ per day.</div>
+                A late return costs 2,000 ₫ per day, and the fee must be paid before you can borrow again.</div>
             <c:choose>
                 <c:when test="${empty requestScope.LIST}">
                     <div class="empty">
@@ -44,6 +51,23 @@
                                             <c:choose>
                                                 <c:when test="${l.fineAmount > 0}">
                                                     <strong style="color:var(--red)"><fmt:formatNumber value="${l.fineAmount}" pattern="#,##0"/> ₫</strong>
+                                                    <c:choose>
+                                                        <c:when test="${l.fineDue}">
+                                                            <div>
+                                                                <span class="label label-danger">Unpaid</span>
+                                                                <form class="inline-form" action="MainController" method="post">
+                                                                    <input type="hidden" name="action" value="PayFine">
+                                                                    <input type="hidden" name="id" value="${l.id}">
+                                                                    <button type="submit" class="btn btn-brass btn-xs"
+                                                                            onclick="return confirm('${sessionScope.USER.admin ? 'Mark this fee as collected at the desk?' : 'Pay this late fee now? This is a demo, the payment always succeeds.'}')">${sessionScope.USER.admin ? 'Mark as paid' : 'Pay fee'}</button>
+                                                                </form>
+                                                            </div>
+                                                        </c:when>
+                                                        <c:when test="${l.finePaid}">
+                                                            <div><span class="label label-success">Paid ${l.finePaidDate}</span></div>
+                                                        </c:when>
+                                                        <c:otherwise><div class="sub">still growing</div></c:otherwise>
+                                                    </c:choose>
                                                 </c:when>
                                                 <c:otherwise><span class="sub">None</span></c:otherwise>
                                             </c:choose>

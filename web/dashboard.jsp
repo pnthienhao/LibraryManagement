@@ -21,6 +21,7 @@
                 <div class="kpi"><div class="n">${requestScope.OPEN_LOANS}</div><div class="l">Books on loan</div></div>
                 <div class="kpi ${requestScope.OVERDUE > 0 ? 'warn' : ''}"><div class="n">${requestScope.OVERDUE}</div><div class="l">Overdue loans</div></div>
                 <div class="kpi"><div class="n">${requestScope.PENDING}</div><div class="l">Orders to confirm</div></div>
+                <div class="kpi ${requestScope.FINES_DUE > 0 ? 'warn' : ''}"><div class="n"><fmt:formatNumber value="${requestScope.FINES_DUE}" pattern="#,##0"/> ₫</div><div class="l">Unpaid late fees</div></div>
                 <div class="kpi"><div class="n"><fmt:formatNumber value="${requestScope.REVENUE}" pattern="#,##0"/> ₫</div><div class="l">Revenue this month</div></div>
             </div>
 

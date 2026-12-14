@@ -57,6 +57,11 @@ public class StatsDao {
         return scalar("SELECT COUNT(*) FROM tblOrders WHERE status = 'PENDING'");
     }
 
+    /** Late fees of returned loans that nobody has paid yet. */
+    public long unpaidFines() throws Exception {
+        return scalar("SELECT ISNULL(SUM(fine), 0) FROM tblLoans WHERE returnDate IS NOT NULL AND fine > 0 AND finePaidDate IS NULL");
+    }
+
     public long revenueThisMonth() throws Exception {
         return scalar("SELECT ISNULL(SUM(total), 0) FROM tblOrders WHERE " + PAID
                 + " AND orderDate >= DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)");

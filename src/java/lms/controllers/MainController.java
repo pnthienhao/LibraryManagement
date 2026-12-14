@@ -54,6 +54,7 @@ public class MainController extends HttpServlet {
                     case "Search": url = HOME; break;
                     case "Loans": url = "LoanListController"; break;
                     case "Return": url = "ReturnController"; break;
+                    case "PayFine": url = "PayFineController"; break;
                     case "Orders": url = "OrderListController"; break;
                     case "OrderStatus": url = "OrderStatusController"; break;
                     case "Profile":

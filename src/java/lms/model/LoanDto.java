@@ -15,12 +15,13 @@ public class LoanDto implements Serializable {
     private Date returnDate;
     private int renewCount;
     private int fine; // stored when the book is returned
+    private Date finePaidDate; // null = the fee is not paid yet
 
     public LoanDto() {
     }
 
     public LoanDto(int id, String userID, String bookTitle, Date borrowDate, Date dueDate, Date returnDate,
-            int renewCount, int fine) {
+            int renewCount, int fine, Date finePaidDate) {
         this.id = id;
         this.userID = userID;
         this.bookTitle = bookTitle;
@@ -29,6 +30,7 @@ public class LoanDto implements Serializable {
         this.returnDate = returnDate;
         this.renewCount = renewCount;
         this.fine = fine;
+        this.finePaidDate = finePaidDate;
     }
 
     public int getId() { return id; }
@@ -47,6 +49,8 @@ public class LoanDto implements Serializable {
     public void setRenewCount(int renewCount) { this.renewCount = renewCount; }
     public int getFine() { return fine; }
     public void setFine(int fine) { this.fine = fine; }
+    public Date getFinePaidDate() { return finePaidDate; }
+    public void setFinePaidDate(Date finePaidDate) { this.finePaidDate = finePaidDate; }
 
     /** Days past the due date for a loan that is still open (0 otherwise). */
     public int getOverdueDays() {
@@ -64,6 +68,15 @@ public class LoanDto implements Serializable {
     /** Open loan: grows every day. Returned loan: the fee that was fixed on the return day. */
     public long getFineAmount() {
         return returnDate == null ? (long) getOverdueDays() * LoanDao.FINE_PER_DAY : fine;
+    }
+
+    /** A returned loan with a late fee that nobody has paid yet. */
+    public boolean isFineDue() {
+        return returnDate != null && fine > 0 && finePaidDate == null;
+    }
+
+    public boolean isFinePaid() {
+        return fine > 0 && finePaidDate != null;
     }
 
     /** One renewal only, and not once the loan is overdue. */

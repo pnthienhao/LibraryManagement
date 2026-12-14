@@ -13,7 +13,7 @@ public class RenewController extends BaseController {
         if (new LoanDao().renew(toInt(param(request, "id"), 0), currentUser(request).getUserID())) {
             request.setAttribute("MSG", "Loan extended by " + LoanDao.RENEW_DAYS + " days.");
         } else {
-            fail(request, "This loan cannot be renewed. It was already renewed once, or it is overdue.");
+            fail(request, "This loan cannot be renewed. It was already renewed once, it is overdue, or you have an unpaid late fee.");
         }
         return "LoanListController";
     }

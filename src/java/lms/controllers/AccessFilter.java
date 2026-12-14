@@ -20,7 +20,7 @@ import javax.servlet.http.HttpSession;
 @WebFilter(filterName = "AccessFilter", urlPatterns = {"*.jsp",
     "/LoginController", "/LogoutController", "/RegisterController", "/ProfileController",
     "/SearchBookController", "/EditBookController", "/SaveBookController", "/DeleteBookController",
-    "/BorrowController", "/RenewController", "/ReturnController", "/LoanListController",
+    "/BorrowController", "/RenewController", "/ReturnController", "/PayFineController", "/LoanListController",
     "/AddToCartController", "/UpdateCartController", "/ViewCartController", "/CheckoutController", "/PayController",
     "/OrderListController", "/OrderStatusController",
     "/UserListController", "/LookupController", "/DashboardController"})

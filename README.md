@@ -46,7 +46,7 @@ It is written in Java (Servlet/JSP) with a SQL Server database and no framework.
 
 **For members (students)**
 
-- **Borrow** books (up to 3 at a time, 14 days each), **renew** a loan once for 7 more days, and **return** books online. Overdue loans are flagged and late returns get a fee (2,000 ₫ per day).
+- **Borrow** books (up to 3 at a time, 14 days each), **renew** a loan once for 7 more days, and **return** books online. Overdue loans are flagged and late returns get a fee (2,000 ₫ per day). The fee is paid in **My loans** (online, simulated) or collected by the librarian at the desk. An overdue book or an unpaid fee blocks borrowing and renewing until it is cleared.
 
 - **Buy** books: add to a shopping cart, change quantities, check out, choose **pick up at the library** or **home delivery**, and follow the order status (pending, confirmed, completed, cancelled).
 
@@ -63,6 +63,7 @@ It is written in Java (Servlet/JSP) with a SQL Server database and no framework.
 - Manage **users**: search members, lock and unlock accounts.
 
 - Confirm, complete or cancel orders, and see every loan and order.
+- Mark a late fee as collected when a member pays at the desk.
 
 - **Dashboard** with revenue for the last 6 months, most borrowed books, overdue loans and books running low on stock (charts use Chart.js).
 
@@ -123,6 +124,7 @@ flowchart TD
 1. Before the due date you can tap **Renew** once to get 7 more days.
 
 1. Tap **Return** when you are done. If you are late, a fee of 2,000 ₫ per late day is fixed at that moment and shown in the list.
+5. A late fee must be paid before you can borrow or renew again. Tap **Pay fee** in the list (the payment is simulated), or the librarian marks it as collected when you pay at the desk. While a book is overdue, or a fee is unpaid, **Borrow** and **Renew** are refused with a message that says why.
 
 ```mermaid
 flowchart LR
@@ -269,6 +271,7 @@ flowchart LR
 | `Borrow` | `BorrowController` | member | borrow one copy |
 | `Renew` | `RenewController` | member | extend a loan by 7 days (once) |
 | `Return` | `ReturnController` | logged in | return a loan and fix the late fee |
+| `PayFine` | `PayFineController` | logged in | member pays their own late fee (simulated), librarian marks any fee as collected |
 | `AddToCart` | `AddToCartController` | member | add one copy to the cart |
 | `UpdateCart` | `UpdateCartController` | member | change quantity or remove |
 | `Cart` | `ViewCartController` | member | show the cart |
@@ -311,7 +314,7 @@ erDiagram
 | `tblUsers` | accounts | `roleID` is `AD` (librarian) or `MB` (member); SHA-256 password; email, phone; `status = 0` means locked |
 | `tblCategories`, `tblAuthors` | lookup lists | unique names; `status = 0` means disabled |
 | `tblBooks` | catalog | `authorID`, `categoryID`; `quantity` = copies to lend, `stock` = copies to sell, `price` in VND, `status = 0` means removed |
-| `tblLoans` | borrow history | `returnDate IS NULL` means still borrowed; `renewCount`; `fine` is fixed when the book is returned |
+| `tblLoans` | borrow history | `returnDate IS NULL` means still borrowed; `renewCount`; `fine` is fixed when the book is returned; `finePaidDate` stays empty until the fee is paid |
 | `tblOrders` | purchases | `status` (PENDING, CONFIRMED, COMPLETED, CANCELLED), `deliveryMethod` (PICKUP, DELIVERY), `address` |
 | `tblOrderDetails` | order lines | keeps the price at purchase time |
 
@@ -369,13 +372,13 @@ Important constraints:
 | --- | --- | --- |
 | `admin` | `admin123` | Librarian |
 | `member` | `member123` | Member (has an overdue loan and a renewed loan) |
-| `binz` | `binz123` | Member |
+| `binz` | `binz123` | Member (has an unpaid late fee) |
 
 You can also create your own account on the **Create an account** page.
 
-**Member tour:** sign in as `member` → open **My loans** and see the overdue book and its growing late fee → **Return** it (the fee is fixed) → notice that the loan which was already renewed has no **Renew** button anymore → in the catalog try the **sort** and **price** filters → **Add to cart** two books → **Checkout**, pick **Home delivery**, try leaving the address empty → **Cancel** (items stay in the cart) → checkout again and **Pay now** → in **My orders** cancel the new pending order and watch the stock come back.
+**Member tour:** sign in as `member` → open **My loans** and see the overdue book and its growing late fee → **Return** it (the fee is fixed) → notice that the loan which was already renewed has no **Renew** button anymore → in the catalog try the **sort** and **price** filters → **Add to cart** two books → **Checkout**, pick **Home delivery**, try leaving the address empty → **Cancel** (items stay in the cart) → checkout again and **Pay now** → in **My orders** cancel the new pending order and watch the stock come back.Then sign in as `binz` and try to borrow a book: it is refused until the unpaid late fee is paid in **My loans**.
 
-**Librarian tour:** sign in as `admin` → open the **Dashboard** → **Orders**: confirm the pending order, then mark the confirmed ones completed → **Users**: lock `tiendo` and try to sign in as that user → **Categories** and **Authors**: add one, rename one, try to disable one that books still use → **Add a book** using the new author and category.
+**Librarian tour:** sign in as `admin` → open the **Dashboard** → **Orders**: confirm the pending order, then mark the confirmed ones completed → **Users**: lock `binz` and try to sign in as that user → **Categories** and **Authors**: add one, rename one, try to disable one that books still use → **Add a book** using the new author and category.
 
 ### Adding another user by SQL
 
@@ -394,6 +397,8 @@ INSERT tblUsers(userID, fullName, roleID, password) VALUES
 | Loan period | 14 days |
 | Renewal | once, +7 days, not allowed after the due date |
 | Late fee | 2,000 ₫ per day, fixed when the book is returned |
+| Paying a late fee | the member pays online (simulated) or the librarian marks it as collected |
+| Overdue book or unpaid fee | the member cannot borrow or renew until both are cleared |
 | Same book borrowed twice at once | not allowed |
 | Page size | 8 books |
 | Book title length | up to 100 characters |
@@ -437,7 +442,7 @@ LibraryManagement/
 ├── lib/sqljdbc4.jar                  # SQL Server JDBC driver
 ├── nbproject/, build.xml             # NetBeans Ant project files
 ├── src/java/lms/
-│   ├── controllers/                  # MainController, BaseController, 22 sub-controllers, AccessFilter
+│   ├── controllers/                  # MainController, BaseController, 23 sub-controllers, AccessFilter
 │   ├── model/                        # Dao + Dto classes, error objects, Cart, CartItem, BookFilter
 │   └── utils/                        # DbUtils, PasswordUtils
 └── web/
@@ -470,6 +475,7 @@ LibraryManagement/
 | `JasperException ... Failed to parse the expression` | In EL, words such as `empty`, `not`, `div`, `mod`, `and`, `or` are reserved and cannot be used as property names after a dot. |
 | `ClassNotFoundException` for `javax.servlet` | You are running on Tomcat 10 or newer. Use Tomcat 9. |
 | Opening a controller URL returns 404 | By design. Everything goes through `MainController?action=...`. |
+| `Invalid column name 'finePaidDate'` | The database was created before late fees could be paid. Run `ALTER TABLE tblLoans ADD finePaidDate DATE NULL;`, or re-run the whole script (it recreates the database). |
 | A locked member is still signed in | Locking blocks the next sign-in. A session that is already open stays valid until it ends. |
 
 ## Known limitations and roadmap

@@ -50,6 +50,7 @@ CREATE TABLE tblLoans(
     returnDate DATE        NULL,
     renewCount INT         NOT NULL DEFAULT 0,
     fine       INT         NOT NULL DEFAULT 0,                             -- late fee (VND), set when returned
+    finePaidDate DATE      NULL,                                           -- day the late fee was paid (NULL = not paid yet)
     CHECK (dueDate >= borrowDate)
 );
 CREATE UNIQUE INDEX UX_Loans_Active ON tblLoans(userID, bookId) WHERE returnDate IS NULL;
@@ -105,6 +106,10 @@ INSERT tblLoans(userID, bookId, borrowDate, dueDate, returnDate, renewCount, fin
 ('member', 1, DATEADD(DAY,-40,@t), DATEADD(DAY,-26,@t), DATEADD(DAY,-30,@t), 0, 0),
 ('binz', 4, DATEADD(DAY,-50,@t), DATEADD(DAY,-36,@t), DATEADD(DAY,-30,@t), 0, 12000),
 ('member', 4, DATEADD(DAY,-70,@t), DATEADD(DAY,-56,@t), DATEADD(DAY,-60,@t), 0, 0);
+
+-- a late return whose fee was already paid (the other late return above is still unpaid)
+INSERT tblLoans(userID, bookId, borrowDate, dueDate, returnDate, renewCount, fine, finePaidDate) VALUES
+('member', 7, DATEADD(DAY,-80,@t), DATEADD(DAY,-66,@t), DATEADD(DAY,-60,@t), 0, 12000, DATEADD(DAY,-58,@t));
 
 -- orders spread over the last months so the dashboard chart has data
 INSERT tblOrders(userID, orderDate, total, status, deliveryMethod, address) VALUES

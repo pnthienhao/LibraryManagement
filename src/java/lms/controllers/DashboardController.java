@@ -27,6 +27,7 @@ public class DashboardController extends BaseController {
         request.setAttribute("OVERDUE", stats.overdueLoans());
         request.setAttribute("PENDING", stats.pendingOrders());
         request.setAttribute("REVENUE", stats.revenueThisMonth());
+        request.setAttribute("FINES_DUE", stats.unpaidFines());
 
         // revenue: always the last 6 months, a month with no orders shows 0
         Map<String, Long> byMonth = new HashMap<>();
