@@ -5,7 +5,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
-/** Shopping cart kept in the session: bookId -> CartItem. (LinkedHashMap is a HashMap that remembers insertion order.) */
+/**
+ * Shopping cart kept in the session: bookId -> CartItem. (LinkedHashMap is a
+ * HashMap that remembers insertion order.)
+ */
 public class Cart implements Serializable {
 
     private final HashMap<Integer, CartItem> items = new LinkedHashMap<>();
@@ -19,7 +22,9 @@ public class Cart implements Serializable {
         }
     }
 
-    /** quantity <= 0 removes the item. */
+    /**
+     * quantity <= 0 removes the item.
+     */
     public void update(int bookId, int quantity) {
         if (quantity <= 0) {
             items.remove(bookId);
@@ -28,10 +33,21 @@ public class Cart implements Serializable {
         }
     }
 
-    public CartItem get(int bookId) { return items.get(bookId); }
-    public Collection<CartItem> getItems() { return items.values(); }
-    public boolean isEmpty() { return items.isEmpty(); }
-    public void clear() { items.clear(); }
+    public CartItem get(int bookId) {
+        return items.get(bookId);
+    }
+
+    public Collection<CartItem> getItems() {
+        return items.values();
+    }
+
+    public boolean isEmpty() {
+        return items.isEmpty();
+    }
+
+    public void clear() {
+        items.clear();
+    }
 
     public int getCount() {
         int n = 0;

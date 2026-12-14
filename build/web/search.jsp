@@ -38,7 +38,7 @@
                 <c:forEach var="cat" items="${requestScope.CATEGORIES}" varStatus="st">
                     <a class="tile c${(st.index + 2) % 5} ${cat.id == requestScope.FILTER.cat ? 'on' : ''}"
                        href="MainController?action=Search&${requestScope.FILTER.queryForCat(cat.id)}"><b><c:out value="${cat.name}"/></b><span>${cat.used} books</span></a>
-                </c:forEach>
+                        </c:forEach>
             </div>
             <div class="filterbar">
                 <div>
@@ -105,8 +105,8 @@
                                     </c:choose>
                                     <div class="avail ${b.quantity == 0 ? 'out' : ''}"><c:choose><c:when test="${b.quantity == 0}">No copies to borrow</c:when><c:otherwise>${b.quantity} to borrow</c:otherwise></c:choose></div>
                                     <div class="avail ${b.stock == 0 ? 'out' : ''}"><c:choose><c:when test="${b.stock == 0}">Sold out</c:when><c:otherwise>${b.stock} in stock</c:otherwise></c:choose></div>
-                                    <form class="book-actions" action="MainController" method="post">
-                                        <input type="hidden" name="id" value="${b.id}">
+                                            <form class="book-actions" action="MainController" method="post">
+                                                    <input type="hidden" name="id" value="${b.id}">
                                         <%@include file="filterfields.jsp" %>
                                         <c:if test="${not sessionScope.USER.admin}">
                                             <c:if test="${b.stock > 0}">

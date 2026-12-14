@@ -5,7 +5,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lms.model.OrderDao;
 
-/** Moves an order to CONFIRMED, COMPLETED or CANCELLED. The DAO decides whether the move is allowed for this user. */
+/**
+ * Moves an order to CONFIRMED, COMPLETED or CANCELLED. The DAO decides whether
+ * the move is allowed for this user.
+ */
 @WebServlet(name = "OrderStatusController", urlPatterns = {"/OrderStatusController"})
 public class OrderStatusController extends BaseController {
 

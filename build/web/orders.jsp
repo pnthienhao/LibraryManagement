@@ -15,8 +15,8 @@
         <%@include file="welcome.jsp" %>
         <div class="container">
             <div class="page-head"><h2>${sessionScope.USER.admin ? 'All orders' : 'My orders'}</h2></div>
-            <c:choose>
-                <c:when test="${empty requestScope.LIST}">
+                    <c:choose>
+                        <c:when test="${empty requestScope.LIST}">
                     <div class="empty">No orders yet. <a href="MainController?action=Search">Find a book you like.</a></div>
                 </c:when>
                 <c:otherwise>
@@ -24,8 +24,8 @@
                         <section class="panel-order">
                             <header>
                                 <strong>Order #${o.id}<c:if test="${sessionScope.USER.admin}"> by <c:out value="${o.userID}"/></c:if></strong>
-                                <span class="meta">
-                                    <span class="sub"><fmt:formatDate value="${o.orderDate}" pattern="dd/MM/yyyy HH:mm"/></span>
+                                    <span class="meta">
+                                        <span class="sub"><fmt:formatDate value="${o.orderDate}" pattern="dd/MM/yyyy HH:mm"/></span>
                                     <span class="status st-${o.status}">${o.status}</span>
                                     <strong><fmt:formatNumber value="${o.total}" pattern="#,##0"/> ₫</strong>
                                 </span>

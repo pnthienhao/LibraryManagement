@@ -33,26 +33,81 @@ public class LoanDto implements Serializable {
         this.finePaidDate = finePaidDate;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getUserID() { return userID; }
-    public void setUserID(String userID) { this.userID = userID; }
-    public String getBookTitle() { return bookTitle; }
-    public void setBookTitle(String bookTitle) { this.bookTitle = bookTitle; }
-    public Date getBorrowDate() { return borrowDate; }
-    public void setBorrowDate(Date borrowDate) { this.borrowDate = borrowDate; }
-    public Date getDueDate() { return dueDate; }
-    public void setDueDate(Date dueDate) { this.dueDate = dueDate; }
-    public Date getReturnDate() { return returnDate; }
-    public void setReturnDate(Date returnDate) { this.returnDate = returnDate; }
-    public int getRenewCount() { return renewCount; }
-    public void setRenewCount(int renewCount) { this.renewCount = renewCount; }
-    public int getFine() { return fine; }
-    public void setFine(int fine) { this.fine = fine; }
-    public Date getFinePaidDate() { return finePaidDate; }
-    public void setFinePaidDate(Date finePaidDate) { this.finePaidDate = finePaidDate; }
+    public int getId() {
+        return id;
+    }
 
-    /** Days past the due date for a loan that is still open (0 otherwise). */
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getUserID() {
+        return userID;
+    }
+
+    public void setUserID(String userID) {
+        this.userID = userID;
+    }
+
+    public String getBookTitle() {
+        return bookTitle;
+    }
+
+    public void setBookTitle(String bookTitle) {
+        this.bookTitle = bookTitle;
+    }
+
+    public Date getBorrowDate() {
+        return borrowDate;
+    }
+
+    public void setBorrowDate(Date borrowDate) {
+        this.borrowDate = borrowDate;
+    }
+
+    public Date getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(Date dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public Date getReturnDate() {
+        return returnDate;
+    }
+
+    public void setReturnDate(Date returnDate) {
+        this.returnDate = returnDate;
+    }
+
+    public int getRenewCount() {
+        return renewCount;
+    }
+
+    public void setRenewCount(int renewCount) {
+        this.renewCount = renewCount;
+    }
+
+    public int getFine() {
+        return fine;
+    }
+
+    public void setFine(int fine) {
+        this.fine = fine;
+    }
+
+    public Date getFinePaidDate() {
+        return finePaidDate;
+    }
+
+    public void setFinePaidDate(Date finePaidDate) {
+        this.finePaidDate = finePaidDate;
+    }
+
+    /**
+     * Days past the due date for a loan that is still open (0 otherwise).
+     */
     public int getOverdueDays() {
         if (returnDate != null || dueDate == null) {
             return 0;
@@ -65,12 +120,17 @@ public class LoanDto implements Serializable {
         return getOverdueDays() > 0;
     }
 
-    /** Open loan: grows every day. Returned loan: the fee that was fixed on the return day. */
+    /**
+     * Open loan: grows every day. Returned loan: the fee that was fixed on the
+     * return day.
+     */
     public long getFineAmount() {
         return returnDate == null ? (long) getOverdueDays() * LoanDao.FINE_PER_DAY : fine;
     }
 
-    /** A returned loan with a late fee that nobody has paid yet. */
+    /**
+     * A returned loan with a late fee that nobody has paid yet.
+     */
     public boolean isFineDue() {
         return returnDate != null && fine > 0 && finePaidDate == null;
     }
@@ -79,7 +139,9 @@ public class LoanDto implements Serializable {
         return fine > 0 && finePaidDate != null;
     }
 
-    /** One renewal only, and not once the loan is overdue. */
+    /**
+     * One renewal only, and not once the loan is overdue.
+     */
     public boolean isCanRenew() {
         return returnDate == null && renewCount < LoanDao.MAX_RENEWALS && !isOverdue();
     }

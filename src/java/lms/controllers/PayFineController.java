@@ -7,7 +7,10 @@ import javax.servlet.http.HttpServletResponse;
 import lms.model.LoanDao;
 import lms.model.UserDto;
 
-/** A member pays their own late fee online (simulated), or the librarian marks it as collected at the desk. */
+/**
+ * A member pays their own late fee online (simulated), or the librarian marks
+ * it as collected at the desk.
+ */
 @WebServlet(name = "PayFineController", urlPatterns = {"/PayFineController"})
 public class PayFineController extends BaseController {
 

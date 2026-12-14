@@ -6,7 +6,10 @@ import java.net.URLEncoder;
 import java.util.Arrays;
 import java.util.List;
 
-/** Search, filter, sort and page state of the catalog. Travels as one request attribute named FILTER. */
+/**
+ * Search, filter, sort and page state of the catalog. Travels as one request
+ * attribute named FILTER.
+ */
 public class BookFilter implements Serializable {
 
     public static final int PAGE_SIZE = 8;
@@ -21,29 +24,80 @@ public class BookFilter implements Serializable {
     private String priceError = ""; // set when the price range is wrong
     private int page = 1;
 
-    public String getKw() { return kw; }
-    public void setKw(String kw) { this.kw = kw; }
-    public String getSort() { return sort; }
-    public void setSort(String sort) { this.sort = sort; }
-    public String getAvail() { return avail; }
-    public void setAvail(String avail) { this.avail = avail; }
-    public int getCat() { return cat; }
-    public void setCat(int cat) { this.cat = cat; }
-    public int getMinPrice() { return minPrice; }
-    public void setMinPrice(int minPrice) { this.minPrice = minPrice; }
-    public int getMaxPrice() { return maxPrice; }
-    public void setMaxPrice(int maxPrice) { this.maxPrice = maxPrice; }
-    public String getPriceError() { return priceError; }
-    public void setPriceError(String priceError) { this.priceError = priceError; }
-    public int getPage() { return page; }
-    public void setPage(int page) { this.page = page; }
+    public String getKw() {
+        return kw;
+    }
 
-    /** URL-encoded query string of the current filter (without action and page). */
+    public void setKw(String kw) {
+        this.kw = kw;
+    }
+
+    public String getSort() {
+        return sort;
+    }
+
+    public void setSort(String sort) {
+        this.sort = sort;
+    }
+
+    public String getAvail() {
+        return avail;
+    }
+
+    public void setAvail(String avail) {
+        this.avail = avail;
+    }
+
+    public int getCat() {
+        return cat;
+    }
+
+    public void setCat(int cat) {
+        this.cat = cat;
+    }
+
+    public int getMinPrice() {
+        return minPrice;
+    }
+
+    public void setMinPrice(int minPrice) {
+        this.minPrice = minPrice;
+    }
+
+    public int getMaxPrice() {
+        return maxPrice;
+    }
+
+    public void setMaxPrice(int maxPrice) {
+        this.maxPrice = maxPrice;
+    }
+
+    public String getPriceError() {
+        return priceError;
+    }
+
+    public void setPriceError(String priceError) {
+        this.priceError = priceError;
+    }
+
+    public int getPage() {
+        return page;
+    }
+
+    public void setPage(int page) {
+        this.page = page;
+    }
+
+    /**
+     * URL-encoded query string of the current filter (without action and page).
+     */
     public String getQuery() {
         return queryForCat(cat);
     }
 
-    /** Same filter but for another category: used by the category chips. */
+    /**
+     * Same filter but for another category: used by the category chips.
+     */
     public String queryForCat(int categoryId) {
         return "kw=" + encode(kw) + "&cat=" + categoryId + "&sort=" + sort + "&minPrice=" + (minPrice < 0 ? "" : String.valueOf(minPrice))
                 + "&maxPrice=" + (maxPrice < 0 ? "" : String.valueOf(maxPrice)) + "&avail=" + avail;

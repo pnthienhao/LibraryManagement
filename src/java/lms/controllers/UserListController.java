@@ -5,7 +5,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lms.model.UserDao;
 
-/** Librarian: list members (Users) and lock or unlock an account (ToggleUser). */
+/**
+ * Librarian: list members (Users) and lock or unlock an account (ToggleUser).
+ */
 @WebServlet(name = "UserListController", urlPatterns = {"/UserListController"})
 public class UserListController extends BaseController {
 

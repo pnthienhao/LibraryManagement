@@ -17,18 +17,21 @@ public class LoanDao {
     public static final int MAX_RENEWALS = 1;
     public static final int FINE_PER_DAY = 2000; // VND
 
-    /** userID == null -> every loan (librarian view). Open loans first, then by due date. */
+    /**
+     * userID == null -> every loan (librarian view). Open loans first, then by
+     * due date.
+     */
     public List<LoanDto> list(String userID) throws Exception {
         List<LoanDto> result = new ArrayList<>();
         String sql = "SELECT l.id, l.userID, b.title, l.borrowDate, l.dueDate, l.returnDate, l.renewCount, l.fine, l.finePaidDate "
                 + "FROM tblLoans l JOIN tblBooks b ON l.bookId = b.id "
                 + (userID == null ? "" : "WHERE l.userID = ? ")
                 + "ORDER BY CASE WHEN l.returnDate IS NULL THEN 0 ELSE 1 END, l.dueDate";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             if (userID != null) {
                 ps.setString(1, userID);
             }
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     result.add(new LoanDto(rs.getInt(1), rs.getString(2), rs.getNString(3), rs.getDate(4),
                             rs.getDate(5), rs.getDate(6), rs.getInt(7), rs.getInt(8), rs.getDate(9)));
@@ -38,32 +41,38 @@ public class LoanDao {
         return result;
     }
 
-    /** bookId = 0 -> all active loans of the user. */
+    /**
+     * bookId = 0 -> all active loans of the user.
+     */
     private int countActive(Connection con, String userID, int bookId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM tblLoans WHERE userID = ? AND returnDate IS NULL"
                 + (bookId > 0 ? " AND bookId = ?" : "");
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, userID);
             if (bookId > 0) {
                 ps.setInt(2, bookId);
             }
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
             }
         }
     }
 
-    /** A member with an overdue book or an unpaid late fee may not borrow again. @return the reason, or null. */
+    /**
+     * A member with an overdue book or an unpaid late fee may not borrow again.
+     *
+     * @return the reason, or null.
+     */
     private String blockReason(Connection con, String userID) throws SQLException {
         String sql = "SELECT (SELECT COUNT(*) FROM tblLoans WHERE userID = ? AND returnDate IS NULL "
                 + "AND dueDate < CAST(GETDATE() AS DATE)), "
                 + "(SELECT ISNULL(SUM(fine), 0) FROM tblLoans WHERE userID = ? AND returnDate IS NOT NULL "
                 + "AND fine > 0 AND finePaidDate IS NULL)";
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, userID);
             ps.setString(2, userID);
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 if (rs.getInt(1) > 0) {
                     return "You have an overdue book. Return it and pay any late fee before you borrow again.";
@@ -77,9 +86,12 @@ public class LoanDao {
         return null;
     }
 
-    /** @return null on success, otherwise the reason why the book could not be borrowed. */
+    /**
+     * @return null on success, otherwise the reason why the book could not be
+     * borrowed.
+     */
     public String borrow(String userID, int bookId) throws Exception {
-        try (Connection con = DbUtils.getConnection()) {
+        try ( Connection con = DbUtils.getConnection()) {
             con.setAutoCommit(false);
             try {
                 String reason = blockReason(con, userID);
@@ -89,7 +101,7 @@ public class LoanDao {
                     reason = "You are already borrowing this book.";
                 } else if (reason == null) {
                     // conditional decrement: two members can never take the last copy together
-                    try (PreparedStatement ps = con.prepareStatement(
+                    try ( PreparedStatement ps = con.prepareStatement(
                             "UPDATE tblBooks SET quantity = quantity - 1 WHERE id = ? AND status = 1 AND quantity > 0")) {
                         ps.setInt(1, bookId);
                         if (ps.executeUpdate() == 0) {
@@ -101,7 +113,7 @@ public class LoanDao {
                     con.rollback();
                     return reason;
                 }
-                try (PreparedStatement ps = con.prepareStatement(
+                try ( PreparedStatement ps = con.prepareStatement(
                         "INSERT INTO tblLoans(userID, bookId, dueDate) VALUES (?, ?, DATEADD(DAY, ?, CAST(GETDATE() AS DATE)))")) {
                     ps.setString(1, userID);
                     ps.setInt(2, bookId);
@@ -117,14 +129,17 @@ public class LoanDao {
         }
     }
 
-    /** Extends the due date once, only for the owner, only while the loan is open and not overdue. */
+    /**
+     * Extends the due date once, only for the owner, only while the loan is
+     * open and not overdue.
+     */
     public boolean renew(int loanId, String userID) throws Exception {
         String sql = "UPDATE tblLoans SET dueDate = DATEADD(DAY, ?, dueDate), renewCount = renewCount + 1 "
                 + "WHERE id = ? AND userID = ? AND returnDate IS NULL AND renewCount < ? "
                 + "AND dueDate >= CAST(GETDATE() AS DATE) "
                 + "AND NOT EXISTS (SELECT 1 FROM tblLoans f WHERE f.userID = ? AND f.returnDate IS NOT NULL "
                 + "AND f.fine > 0 AND f.finePaidDate IS NULL)";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, RENEW_DAYS);
             ps.setInt(2, loanId);
             ps.setString(3, userID);
@@ -135,21 +150,23 @@ public class LoanDao {
     }
 
     /**
-     * Marks a late fee as paid. owner == null (librarian, money taken at the desk) may settle any fee;
-     * a member (paying online, simulated) only their own.
+     * Marks a late fee as paid. owner == null (librarian, money taken at the
+     * desk) may settle any fee; a member (paying online, simulated) only their
+     * own.
      *
-     * @return the amount that was settled, or -1 when there is nothing to pay (no fee, already paid, or not theirs)
+     * @return the amount that was settled, or -1 when there is nothing to pay
+     * (no fee, already paid, or not theirs)
      */
     public int payFine(int loanId, String owner) throws Exception {
         String sql = "UPDATE tblLoans SET finePaidDate = CAST(GETDATE() AS DATE) OUTPUT inserted.fine "
                 + "WHERE id = ? AND returnDate IS NOT NULL AND fine > 0 AND finePaidDate IS NULL"
                 + (owner == null ? "" : " AND userID = ?");
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, loanId);
             if (owner != null) {
                 ps.setString(2, owner);
             }
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt(1) : -1;
             }
         }
@@ -158,10 +175,11 @@ public class LoanDao {
     /**
      * owner == null (librarian) may return any loan; a member only their own.
      *
-     * @return the late fee in VND (0 if on time), or -1 when the loan was not found or already returned
+     * @return the late fee in VND (0 if on time), or -1 when the loan was not
+     * found or already returned
      */
     public int returnBook(int loanId, String owner) throws Exception {
-        try (Connection con = DbUtils.getConnection()) {
+        try ( Connection con = DbUtils.getConnection()) {
             con.setAutoCommit(false);
             try {
                 int fine;
@@ -169,13 +187,13 @@ public class LoanDao {
                         + "fine = CASE WHEN CAST(GETDATE() AS DATE) > dueDate "
                         + "THEN DATEDIFF(DAY, dueDate, CAST(GETDATE() AS DATE)) * ? ELSE 0 END "
                         + "OUTPUT inserted.fine WHERE id = ? AND returnDate IS NULL" + (owner == null ? "" : " AND userID = ?");
-                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                try ( PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setInt(1, FINE_PER_DAY);
                     ps.setInt(2, loanId);
                     if (owner != null) {
                         ps.setString(3, owner);
                     }
-                    try (ResultSet rs = ps.executeQuery()) {
+                    try ( ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
                             con.rollback();
                             return -1;
@@ -183,7 +201,7 @@ public class LoanDao {
                         fine = rs.getInt(1);
                     }
                 }
-                try (PreparedStatement ps = con.prepareStatement(
+                try ( PreparedStatement ps = con.prepareStatement(
                         "UPDATE tblBooks SET quantity = quantity + 1 WHERE id = (SELECT bookId FROM tblLoans WHERE id = ?)")) {
                     ps.setInt(1, loanId);
                     ps.executeUpdate();

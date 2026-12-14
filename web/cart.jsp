@@ -8,7 +8,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>
-Your cart</title>
+            Your cart</title>
         <link rel="stylesheet" href="styles/bootstrap.min.css">
         <link rel="stylesheet" href="styles/library.css">
     </head>
@@ -47,7 +47,11 @@ Your cart</title>
                                                 <input type="hidden" name="action" value="UpdateCart">
                                                 <input type="hidden" name="id" value="${i.bookId}">
                                                 <input type="number" name="quantity" min="1" max="${i.available > 0 ? i.available : 999}" value="${i.quantity}" class="form-control input-sm"
-                                                       onchange="if (this.checkValidity()) { this.form.submit(); } else { this.reportValidity(); }">
+                                                       onchange="if (this.checkValidity()) {
+                                                                   this.form.submit();
+                                                               } else {
+                                                                   this.reportValidity();
+                                                               }">
                                                 <button type="submit" class="btn btn-line btn-sm">Update</button>
                                                 <button type="submit" name="remove" value="1" class="btn btn-default btn-sm">Remove</button>
                                             </form>

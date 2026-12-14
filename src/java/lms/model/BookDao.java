@@ -40,12 +40,16 @@ public class BookDao {
         return w.toString() + " ";
     }
 
-    /** A typed % or _ is searched as a normal character, not as a wildcard. */
+    /**
+     * A typed % or _ is searched as a normal character, not as a wildcard.
+     */
     private static String like(String keyword) {
         return "%" + keyword.replace("[", "[[]").replace("%", "[%]").replace("_", "[_]") + "%";
     }
 
-    /** Binds the filter and returns the index of the next free parameter. */
+    /**
+     * Binds the filter and returns the index of the next free parameter.
+     */
     private int bind(PreparedStatement ps, BookFilter f) throws SQLException {
         int i = 1;
         ps.setNString(i++, like(f.getKw()));
@@ -62,22 +66,28 @@ public class BookDao {
         return i;
     }
 
-    /** Whitelist: the sort key from the request is never put into SQL directly. */
+    /**
+     * Whitelist: the sort key from the request is never put into SQL directly.
+     */
     private String orderBy(String sort) {
         switch (sort) {
-            case "priceAsc": return "b.price ASC, b.id DESC";
-            case "priceDesc": return "b.price DESC, b.id DESC";
-            case "titleAsc": return "b.title ASC";
-            case "titleDesc": return "b.title DESC";
-            default: return "b.id DESC";
+            case "priceAsc":
+                return "b.price ASC, b.id DESC";
+            case "priceDesc":
+                return "b.price DESC, b.id DESC";
+            case "titleAsc":
+                return "b.title ASC";
+            case "titleDesc":
+                return "b.title DESC";
+            default:
+                return "b.id DESC";
         }
     }
 
     public int count(BookFilter f) throws Exception {
-        try (Connection con = DbUtils.getConnection();
-                PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) " + FROM + where(f))) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) " + FROM + where(f))) {
             bind(ps, f);
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
             }
@@ -87,11 +97,11 @@ public class BookDao {
     public List<BookDto> search(BookFilter f) throws Exception {
         List<BookDto> result = new ArrayList<>();
         String sql = COLUMNS + FROM + where(f) + "ORDER BY " + orderBy(f.getSort()) + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             int next = bind(ps, f);
             ps.setInt(next, (f.getPage() - 1) * BookFilter.PAGE_SIZE);
             ps.setInt(next + 1, BookFilter.PAGE_SIZE);
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     result.add(map(rs));
                 }
@@ -101,23 +111,24 @@ public class BookDao {
     }
 
     public BookDto getById(int id) throws Exception {
-        try (Connection con = DbUtils.getConnection();
-                PreparedStatement ps = con.prepareStatement(COLUMNS + FROM + "WHERE b.id = ? AND b.status = 1")) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(COLUMNS + FROM + "WHERE b.id = ? AND b.status = 1")) {
             ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? map(rs) : null;
             }
         }
     }
 
-    /** Same title + author already exists (ignoring the book being edited). */
+    /**
+     * Same title + author already exists (ignoring the book being edited).
+     */
     public boolean exists(String title, int authorId, int excludeId) throws Exception {
         String sql = "SELECT 1 FROM tblBooks WHERE status = 1 AND title = ? AND authorID = ? AND id <> ?";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setNString(1, title);
             ps.setInt(2, authorId);
             ps.setInt(3, excludeId);
-            try (ResultSet rs = ps.executeQuery()) {
+            try ( ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
         }
@@ -125,7 +136,7 @@ public class BookDao {
 
     public boolean insert(BookDto b) throws Exception {
         String sql = "INSERT INTO tblBooks(title, authorID, categoryID, quantity, price, stock, status) VALUES (?,?,?,?,?,?,1)";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setNString(1, b.getTitle());
             ps.setInt(2, b.getAuthorId());
             ps.setInt(3, b.getCategoryId());
@@ -139,7 +150,7 @@ public class BookDao {
     public boolean update(BookDto b) throws Exception {
         String sql = "UPDATE tblBooks SET title = ?, authorID = ?, categoryID = ?, quantity = ?, price = ?, stock = ? "
                 + "WHERE id = ? AND status = 1";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setNString(1, b.getTitle());
             ps.setInt(2, b.getAuthorId());
             ps.setInt(3, b.getCategoryId());
@@ -151,11 +162,13 @@ public class BookDao {
         }
     }
 
-    /** Soft delete. Refused while someone still holds a copy. */
+    /**
+     * Soft delete. Refused while someone still holds a copy.
+     */
     public boolean remove(int id) throws Exception {
         String sql = "UPDATE tblBooks SET status = 0 WHERE id = ? "
                 + "AND NOT EXISTS (SELECT 1 FROM tblLoans WHERE bookId = ? AND returnDate IS NULL)";
-        try (Connection con = DbUtils.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try ( Connection con = DbUtils.getConnection();  PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             ps.setInt(2, id);
             return ps.executeUpdate() > 0;

@@ -6,7 +6,10 @@ import java.security.NoSuchAlgorithmException;
 
 public class PasswordUtils {
 
-    /** SHA-256 as upper-case hex, same format as CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', ...), 2). */
+    /**
+     * SHA-256 as upper-case hex, same format as CONVERT(VARCHAR(64),
+     * HASHBYTES('SHA2_256', ...), 2).
+     */
     public static String sha256(String raw) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8));

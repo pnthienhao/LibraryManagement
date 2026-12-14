@@ -5,7 +5,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lms.model.LookupDao;
 
-/** Librarian: manage categories (type=category) or authors (type=author). */
+/**
+ * Librarian: manage categories (type=category) or authors (type=author).
+ */
 @WebServlet(name = "LookupController", urlPatterns = {"/LookupController"})
 public class LookupController extends BaseController {
 

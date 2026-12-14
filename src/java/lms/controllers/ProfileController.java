@@ -7,7 +7,10 @@ import lms.model.UserDao;
 import lms.model.UserDto;
 import lms.model.UserError;
 
-/** Profile page: shows it (Profile), saves details (UpdateProfile) or changes the password (ChangePassword). */
+/**
+ * Profile page: shows it (Profile), saves details (UpdateProfile) or changes
+ * the password (ChangePassword).
+ */
 @WebServlet(name = "ProfileController", urlPatterns = {"/ProfileController"})
 public class ProfileController extends BaseController {
 

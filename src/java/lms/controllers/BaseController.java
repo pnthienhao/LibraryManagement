@@ -14,7 +14,10 @@ import lms.model.CartItem;
 import lms.model.UserError;
 import lms.model.UserDto;
 
-/** Shared skeleton of every sub-controller: run handle(), log errors, always forward to the returned url. */
+/**
+ * Shared skeleton of every sub-controller: run handle(), log errors, always
+ * forward to the returned url.
+ */
 public abstract class BaseController extends HttpServlet {
 
     protected abstract String handle(HttpServletRequest request, HttpServletResponse response) throws Exception;
@@ -62,7 +65,10 @@ public abstract class BaseController extends HttpServlet {
 
     private static final int BAD_PRICE = -2;
 
-    /** Blank = -1 (no limit), a valid price = the number, anything else = BAD_PRICE. */
+    /**
+     * Blank = -1 (no limit), a valid price = the number, anything else =
+     * BAD_PRICE.
+     */
     private static int price(String text) {
         if (text.isEmpty()) {
             return -1;
@@ -71,7 +77,10 @@ public abstract class BaseController extends HttpServlet {
         return n < 0 || n > 10000000 ? BAD_PRICE : n;
     }
 
-    /** Reads search / filter / sort / page from the request and exposes it to the JSP as FILTER. */
+    /**
+     * Reads search / filter / sort / page from the request and exposes it to
+     * the JSP as FILTER.
+     */
     protected static BookFilter filter(HttpServletRequest request) {
         BookFilter f = new BookFilter();
         String kw = param(request, "kw");
@@ -95,7 +104,9 @@ public abstract class BaseController extends HttpServlet {
         return f;
     }
 
-    /** The shopping cart of the current session (created on first use). */
+    /**
+     * The shopping cart of the current session (created on first use).
+     */
     protected static Cart cart(HttpServletRequest request) {
         Cart cart = (Cart) request.getSession().getAttribute("CART");
         if (cart == null) {
@@ -106,9 +117,11 @@ public abstract class BaseController extends HttpServlet {
     }
 
     /**
-     * Refreshes every cart line with the stock that is in the database right now.
+     * Refreshes every cart line with the stock that is in the database right
+     * now.
      *
-     * @return a message about the first line that asks for more than is in stock, or null when the whole cart can be paid
+     * @return a message about the first line that asks for more than is in
+     * stock, or null when the whole cart can be paid
      */
     protected static String checkCartStock(Cart cart) throws Exception {
         BookDao dao = new BookDao();

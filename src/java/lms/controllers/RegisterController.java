@@ -10,7 +10,10 @@ import lms.model.UserError;
 @WebServlet(name = "RegisterController", urlPatterns = {"/RegisterController"})
 public class RegisterController extends BaseController {
 
-    /** ASCII only: the email column is VARCHAR, so accented letters would be stored as "?". */
+    /**
+     * ASCII only: the email column is VARCHAR, so accented letters would be
+     * stored as "?".
+     */
     static final String EMAIL = "^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$";
 
     @Override

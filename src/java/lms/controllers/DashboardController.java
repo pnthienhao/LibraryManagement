@@ -13,7 +13,10 @@ import lms.model.StatsDao;
 @WebServlet(name = "DashboardController", urlPatterns = {"/DashboardController"})
 public class DashboardController extends BaseController {
 
-    /** JSON-safe string for a value that goes inside a script block (quotes, backslashes and "<" are escaped). */
+    /**
+     * JSON-safe string for a value that goes inside a script block (quotes,
+     * backslashes and "<" are escaped).
+     */
     private static String quote(String s) {
         return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c") + "\"";
     }

@@ -43,7 +43,7 @@
                             <c:otherwise>
                                 <table class="table">
                                     <thead><tr><th>Member</th><th>Book</th><th>Due</th><th>Late</th></tr></thead>
-                                    <c:forEach var="r" items="${requestScope.OVERDUE_LIST}">
+                                                <c:forEach var="r" items="${requestScope.OVERDUE_LIST}">
                                         <tr>
                                             <td><c:out value="${r[0]}"/></td><td><c:out value="${r[1]}"/></td>
                                             <td><c:out value="${r[2]}"/></td><td><strong style="color:var(--red)">${r[3]} days</strong></td>
@@ -62,7 +62,7 @@
                             <c:otherwise>
                                 <table class="table">
                                     <thead><tr><th>Book</th><th>To sell</th><th>To lend</th></tr></thead>
-                                    <c:forEach var="r" items="${requestScope.LOW_STOCK}">
+                                                <c:forEach var="r" items="${requestScope.LOW_STOCK}">
                                         <tr>
                                             <td><c:out value="${r[0]}"/></td>
                                             <td><span class="label ${r[1] == '0' ? 'label-danger' : 'label-warning'}">${r[1]}</span></td>
@@ -81,16 +81,18 @@
             new Chart(document.getElementById('revChart'), {
                 type: 'bar',
                 data: {labels: ${requestScope.REV_LABELS},
-                       datasets: [{label: 'Revenue (VND)', data: ${requestScope.REV_VALUES}, backgroundColor: '#E8590C', borderRadius: 6}]},
+                    datasets: [{label: 'Revenue (VND)', data: ${requestScope.REV_VALUES}, backgroundColor: '#E8590C', borderRadius: 6}]},
                 options: {maintainAspectRatio: false, plugins: {legend: {display: false}},
-                          scales: {y: {beginAtZero: true, ticks: {callback: function (v) { return v.toLocaleString('en-US'); }}}}}
+                    scales: {y: {beginAtZero: true, ticks: {callback: function (v) {
+                                    return v.toLocaleString('en-US');
+                                }}}}}
             });
             new Chart(document.getElementById('topChart'), {
                 type: 'bar',
                 data: {labels: ${requestScope.TOP_LABELS},
-                       datasets: [{label: 'Loans', data: ${requestScope.TOP_VALUES}, backgroundColor: '#0066B3', borderRadius: 6}]},
+                    datasets: [{label: 'Loans', data: ${requestScope.TOP_VALUES}, backgroundColor: '#0066B3', borderRadius: 6}]},
                 options: {indexAxis: 'y', maintainAspectRatio: false, plugins: {legend: {display: false}},
-                          scales: {x: {beginAtZero: true, ticks: {precision: 0}}}}
+                    scales: {x: {beginAtZero: true, ticks: {precision: 0}}}}
             });
         </script>
     </body>

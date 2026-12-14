@@ -4,7 +4,6 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-
 @WebServlet(name = "ViewCartController", urlPatterns = {"/ViewCartController"})
 public class ViewCartController extends BaseController {
 

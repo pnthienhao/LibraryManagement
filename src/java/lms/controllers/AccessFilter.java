@@ -13,9 +13,10 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 /**
- * Only runs for DIRECT requests (a forward from MainController skips it). So:
- *  - typing /SaveBookController in the address bar is refused, every action has to pass MainController;
- *  - opening a JSP without being logged in redirects to login.jsp (login and register pages stay public).
+ * Only runs for DIRECT requests (a forward from MainController skips it). So: -
+ * typing /SaveBookController in the address bar is refused, every action has to
+ * pass MainController; - opening a JSP without being logged in redirects to
+ * login.jsp (login and register pages stay public).
  */
 @WebFilter(filterName = "AccessFilter", urlPatterns = {"*.jsp",
     "/LoginController", "/LogoutController", "/RegisterController", "/ProfileController",
